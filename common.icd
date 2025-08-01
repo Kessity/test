@@ -1,0 +1,2312 @@
+
+#ifndef __COMMONICD_H__
+#define __COMMONICD_H__
+
+#include <vpptype.h>//VXIplug&play instrument driver header file
+
+#include "special0.icd"//操作平台软件中不同系统软件专用的接口控制文档
+#include "special1.icd"//系统搭建软件中不同系统软件专用的接口控制文档
+#include "special2.icd"//序列生成软件中不同系统软件专用的接口控制文档
+#include "special3.icd"//系统校准软件中不同系统软件专用的接口控制文档 
+#include "special4.icd"//自动检测软件中不同系统软件专用的接口控制文档
+#include "special5.icd"//分析处理软件中不同系统软件专用的接口控制文档
+
+int nInstrDllId[10];   ///
+
+#if defined(__cplusplus) || defined(__cplusplus__)		
+extern "C" {
+#endif
+
+/*----------------------------------------------------------------------------*/
+/* 宏定义声明                                                                 */
+/*----------------------------------------------------------------------------*/
+#define ZXCCALL  __stdcall//__stdcall//__cdecl 调用处理说明
+
+//wpw  20160907 add
+#define LINES_MAX_NUM         53 // 增加  wpw 
+#define DATA_DISP_TYPE_TABLE  0 //数据显示类型为表格
+#define DATA_DISP_TYPE_GRAPH  1 //数据显示类型为图形  
+
+#define DATA_STORE_PLACE_RESULT  0 //数据存储位置为dYResultValue[]
+#define DATA_STORE_PLACE_GRAPH   1 //数据存储位置为dYValue[]
+
+#define SYSTEM_RESOUCE_FILE  "SystemResource.mak" //保存当前测试序列系统搭建数据文件名 
+#define MAXCHANNEL 72
+#define MAXINSTR   10
+
+#define  DUT_TABLE_NAME_LEN  63 //WPW ADD 测试表名最大长度为64
+#define STEP_MEAS_TIME     1.0   ///  wpw 20170313   ADD
+//测试参数类型宏定义
+//接收机变频器类参数定义
+#define  M_FREQ_SOURCE_PLJ         1 //输出频率 频率计+信号源
+#define  M_FREQ_SOURCE_PPY     	   2 //输出频率 频率计+频谱仪 
+#define  M_OUTPUT_FREQ_PLJ     	   3 //输出频率 结果
+#define  M_OUTPUT_FREQ_PPY     	   4 //输出频率 结果
+#define  C_INFREQ                  5 //输入频率
+#define  C_INPOWER                 6 //输入功率
+#define  M_POWER_SOURCE_GLJ        7//输出功率  信号源+功率计
+#define  M_POWER_SOURCE_PPY        8//输出功率  信号源+频谱仪
+#define  M_POWER_SOURCE_VECTOR	   9//输出功率  矢量网络分析仪
+#define  M_POWER_GLJ               10//输出功率  信号源+功率计
+#define  M_POWERE_PPY              11//输出功率  信号源+频谱仪
+#define  C_REF_POWERE              12//输入功率  信号源+频谱仪
+#define  M_BANDGAIN_VECTOR         13//带内增益 矢网法
+#define  M_BANDGAIN_GLJ            14//带内增益 信号源+功率计
+#define  M_BANDGAIN_PPY            15//带内增益 信号源+频谱仪
+#define  M_BANDGAIN_BW_AG          16//带内增益 安捷伦标网
+#define  M_DW_VECTOR               17
+#define  M_DW_BW                   18
+#define  M_DWJD_VECTOR             19
+#define  M_DWJD_BW                 20
+#define  M_GAIN_VECTOR             21//增益平坦度 矢网法
+#define  M_GAIN_GLJ                22//增益平坦度  信号源+功率计
+#define  M_GAIN_PPY                23//增益平坦度  信号源+频谱仪
+#define  M_GAIN_BW_AG              24//增益平坦度  安捷伦标网
+#define  M_BESGAIN_VECTOR          25//带外增益 矢网法 
+#define  M_BESGAIN_PPY             26//带外增益  信号源+频谱仪 
+#define  M_GAINSLOPE_VECTOR        27
+#define  M_GAINSLOPE_BW            28
+#define  M_XDB_MAX                 29
+#define  M_XDB_CENTER              30
+#define  M_XDB_MAX_BW              31
+#define  M_XDB_CENTER_BW           32
+#define  M_OUTBAND_VECTOR          33
+#define  M_DELAY_VECTOR            34
+#define  M_DELAYSLOPE_VECTOR       35 
+#define  M_DELAYBD_VECTOR          36
+#define  M_NOISE                   37
+#define  M_NOISE_PPY               38
+#define  M_MIX_SOURCE_MAX_TZ       39
+#define  M_MIX_SOURCE_MAX          40  
+#define  M_MIX_MAX_TZ              41
+#define  M_MIX_MAX                 42
+#define  M_MIX_SOURCE_TZ           43
+#define  M_MIX_SOURCE              44 
+#define  M_MIX_TZ                  45
+#define  M_MIX                     46 
+#define  M_SEC_SOURCE              47
+#define  M_SEC                     48
+#define  M_P                       49//输入输出功率
+#define  M_P_VECTOR			       50//P-1矢量网络分析仪法
+#define  M_P_VECTOR_FREQ           51//P-1矢量网络分析仪变频
+#define  M_ALC                     52//ALC测试
+#define  M_IP3_VECTOR              53//三阶交调矢量网络分析仪法
+#define  M_IP3_VECTORSOURCE        54//三阶交调矢量源法 
+#define  M_IP3_SOURCE              55//三阶交调双信号源法
+#define  M_SWR_S11				   56//端口驻波比S11
+#define  M_SWR_S22				   57//端口驻波比S22
+#define  M_PHASE_VECTOR            58//相位
+#define  M_WPOWER                  59//功耗
+#define  M_VOLT                    60//电压
+#define  M_CURRENT                 61//电流
+#define  C_PHASE_VECTOR            62//相位一致性计算
+#define  C_AMFREQ_VECTOR           63//幅频特性一致性
+#define  C_POWER 		           64//输出功率一致性
+#define  C_FREQ                    65//输出频率一致性
+#define  M_VOLT_ADD                66//加电
+#define  M_REMOTE_CHECK   		   67 //遥测电压（地检）
+#define  M_REMOTE_VOLT			   68 //遥测电压 
+#define  M_CTRL                    69//指令
+#define  M_PHASENOISE              70//相位噪声
+#define  M_PHASENOISE_SOURCE       71//相位噪声(源)
+#define  M_BANDGAIN_VECTOR_MIXER   72//变频矢网带内增益 
+#define  C_AMFREQ_VECTOR_MIXER     73//变频矢网带内增益一致性   
+#define  M_VOLT_DIS                74//加电
+#define  M_GAIN_VECTOR_MIXER       75//增益平坦度  变频 矢网法 
+#define  M_GAINSLOPE_VECTOR_MIXER  76//增益斜率  变频 矢网法  
+#define  C_AMFREQ_NETWORK          77//幅频特性一致性(标网) 
+#define  M_MIX_MAX_VECTOR          78 //多杂波(矢网）
+#define  M_MIX_AB1_VECTOR          79 //杂波-绝对频率1段(矢网）  
+#define  M_MIX_AB2_VECTOR          80 //杂波-绝对频率2段(矢网）
+#define  M_MIX_CO1_VECTOR          81 //杂波-相对频率1段(矢网）  
+#define  M_MIX_CO2_VECTOR          82 //杂波-相对频率2段(矢网）	   
+#define  M_SEC2_VECTOR             83 //二次谐波(矢网）  
+#define  M_SEC3_VECTOR             84 //三次谐波(矢网）
+#define  M_REMOTE_SOURCE		   85 //遥测电压(源) 
+#define  M_OUTBAND_VECTOR_MIXER    86 //带外抑制+变频  
+#define  M_OUTBAND_VECTOR_MIXER_POINT    87 //带外抑制+变频 单点 
+#define  M_OUTBAND_VECTOR_POINT    88 //带外抑制+单点
+#define  DB_MIN_VAL      1.0	//压缩点范围
+#define  DB_MAX_VAL			 5.0
+#define  DUT_INFO_LEN    80
+#define  OUTPUT_WAVE_MINVOLT    3.0 
+#define  OUTPUT_WAVE_MAXVOLT	  14.5
+
+#define  OUTPUT_WAVE_MINWIDTH	  0.08 
+#define  OUTPUT_WAVE_MAXWIDTH	  0.15
+
+#define DUT_POWER_SUPPLY_MAXBYTE  512
+#define MAX_POWERS_NUM 3//add20070824
+
+#define SYS_ERROR_MSG "系统出现异常错误，请与中国电子科技集团公司第四十一所青岛分所研发七部测试软件开发组人员联系，谢谢！"
+#define ERRORMSGFILENAME "system\\error.msg"//记录所有配置的临时错误信息
+
+#define MAX_FILE_HEADER_LENGTH 40//文件控制头最大长度
+#define MAX_INSTR_NAME_LENGTH 40//仪器名称最大长度
+#define MAX_INSTR_TYPE_NAME_LENGTH 40//仪器类型名称最大长度
+#define MAX_INSTR_PORTNAME_LENGTH 80//仪器端口名称最大长度
+
+#define MAX_SCPI_LENGTH 80//最大的SCPI命令
+#define MAX_STR_LENGTH 1024//最大的字符串个数
+#define MAX_FONTNAME_STR_NUM 6//最大的字体名称字符串个数
+
+#define MAX_MSG_NUM 255//参数信息字符串长度
+#define MAX_PARAM_LENGTH 40//单个参数名称的字符串长度
+#define MAX_FUN_LENGTH 50//单个函数体名称的字符串长度
+#define MAX_UNIT_LENGTH 25//单个单位名称的字符串长度
+#define MAX_COMMENT_LENGTH 255//单个参数注释的字符串长度
+#define MAX_CHART_FILENAME_LEN 50//图形文件文件名称
+#define MAX_TABLE_NAME_LENGTH 128//数据表字符串的字节数目20070831
+#define MAX_TIME_STR_LENGTH 200//时间显示字符串的字节数目20070831
+#define MAX_DAQSN_STR_LENGTH 80//数据采集序列号显示字符串的字节数目 20070831
+#define TABLE_CH_NAME_MAXLEN 128 //存到数据表中的通道名称长度 因为有比较后的通道
+#define GRAPH_FILENAME_MAXLEN  512  //图形文件名称最大长度
+#define CH_NAME_MAXLEN      32
+#define MAXRESULTS    64    
+#define MAXDTAECHANNEL 72
+#define MAXPONTS     1601
+
+
+#define MAX_USERS_NUM 80//最多用户数目
+#define MAX_USERNAME_CHARS 108//最大的用户名称的字符个数
+#define USERSFILENAME "system\\users.ini"//保存当前用户权限文件名
+#define LOGINLOGFILENAME "system\\inout.log"//登录记录历史文件名
+#define METRICINFOSTFILENAME "system\\metricinfos.ini"//保存计量信息文件名
+#define SYSTEMDEFAULTFILENAME "system\\systemDefaultFile.ini" //系统默认文件：系统搭建、序列生成、校准程序 
+#define ATSCODEFILENAME       "system\\ATScode.txt"//登录记录历史文件名 
+#define ATSCODE_MAXLEN     32  //测试系统编号
+
+//帮助文件索引数值
+#define HTMLHELPFILE_ID_MAIN 600//操作平台软件帮助索引
+#define HTMLHELPFILE_ID_SYSMAKE 601//系统搭建软件帮助索引
+#define HTMLHELPFILE_ID_SEQEDIT 602//序列生成软件帮助索引
+#define HTMLHELPFILE_ID_SYSCAL 603//系统校准软件帮助索引
+#define HTMLHELPFILE_ID_AUTOCHECK 604//自动检测软件帮助索引
+#define HTMLHELPFILE_ID_DATAANA 605//数据分析软件帮助索引
+
+//序列常量定义
+#define MAX_TITLE_LEN 50//最大标题长度
+#define MAX_AXIS_TITLE_LEN 20//最大轴标记长度
+#define MAX_EACHINSTR_BYTES 20000//单个仪器设备状态信息所需要的最多字节数目350
+
+#define MAX_SWITCH_BYTES 20480//单个开关网络状态信息所需要的最多字节数目
+#define MAX_DUT_BYTES 26000//单个被测件状态信息所需要的最多字节数目
+#define MAX_STIM_BYTES 256//单个激励设备状态信息所需要的最多字节数目
+
+//端口类型定义
+#define IMAGE_IN_INDEX 0//输入信号端口       
+#define IMAGE_INOUT_INDEX 1//输入输出信号端口
+#define IMAGE_OUT_INDEX 2//输出信号端口
+
+//程控接口类型定义
+#define INTERFACE_GPIB 0//GPIB总线
+#define INTERFACE_VXI 1//VXI总线
+#define INTERFACE_GPIBVXI 2//GPIB-VXI
+#define INTERFACE_VISALAN 3//VISALAN
+#define INTERFACE_PXI 4//PXI总线
+#define INTERFACE_SERIAL 5//ASRL总线
+#define INTERFACE_USB 6//USB总线
+#define INTERFACE_RS232 7//串口总线
+
+#define TOTAL_INTERFACE 20//接口数目
+
+//工具条显示字符串信息
+#define TS_QUIT    "退出"
+#define TS_NEW     "新建..."
+#define TS_OPEN    "打开..."
+#define TS_SAVE    "保存..."
+#define TS_P_RESET "TP复位..."
+#define TS_P_TEST  "TP检验..."
+#define TS_ASK     "查错..."
+#define TS_UP      "上一个"
+#define TS_DOWN    "下一个"
+#define TS_HELP    "帮助..."
+#define TS_ABOUT   "关于..."
+#define TS_SAVEAS  "另存为..."
+#define TS_PREVIEW "打印预览..."
+#define TS_PRINT   "打印..."
+#define TS_SETUP   "打印设置..."
+#define TS_WORD    "创建Word格式报告"
+#define TS_EXCEL   "创建Excel格式报告"
+#define TS_ACCESS  "数据库管理..."
+#define TS_GRAPH   "绘图..."
+#define TS_BEGIN   "开始"
+#define TS_STOP    "停止"
+#define TS_CONTI   "继续"
+#define TS_QUIT    "退出"
+#define TS_RESET   "复位"
+#define TS_REPORT  "输出报表..."
+#define TS_QUERY   "查询信息..."
+#define TS_DELETE  "删除"
+
+//工具条图标
+#define IMAGE_DELETE      "icons\\16Failed.ico"  
+#define IMAGE_NEW      "icons\\new.ico"      
+#define IMAGE_OPEN     "icons\\open.ico"    
+#define IMAGE_FILENAME "icons\\filename.ico"
+#define IMAGE_SAVE     "icons\\save.ico"    
+#define IMAGE_SAVEAS   "icons\\saveas.ico"  
+#define IMAGE_TEST     "icons\\test.ico"    
+#define IMAGE_ASK      "icons\\which.ico"    
+#define IMAGE_UP       "icons\\up.ico"
+#define IMAGE_DOWN     "icons\\down.ico"
+#define IMAGE_QUIT     "icons\\quit.ico"
+#define IMAGE_GO       "icons\\go.ico"      
+#define IMAGE_STOP     "icons\\stop.ico"    
+#define IMAGE_CONTI    "icons\\conti.ico"        
+#define IMAGE_RESET    "icons\\reset.ico"   
+#define IMAGE_HELP     "icons\\help.ico"    
+#define IMAGE_ABOUT    "icons\\about.ico"   
+#define IMAGE_WHICH    "icons\\which.ico"   
+#define IMAGE_PREV     "icons\\prev.ico"    
+#define IMAGE_NEXT     "icons\\next.ico"    
+#define IMAGE_PGUP     "icons\\pgup.ico"    
+#define IMAGE_PGDN     "icons\\pgdn.ico"    
+#define IMAGE_PREVIEW   "icons\\preview.ico"
+#define IMAGE_PRINT     "icons\\print.ico"
+#define IMAGE_SETUP     "icons\\setup.ico"
+#define IMAGE_OPENPLAN  "icons\\openplan.ico"
+#define IMAGE_CLOSEPLAN "icons\\closeplan.ico"
+#define IMAGE_WORDRPT   "icons\\Word.ico"
+#define IMAGE_EXCELRPT  "icons\\excel.ico"
+#define IMAGE_ACCESSRPT "icons\\access.ico"
+#define IMAGE_GRAPH     "icons\\graph.ico"
+#define IMAGE_NEW       "icons\\new.ico"
+#define IMAGE_OPEN      "icons\\open.ico"
+#define IMAGE_FILENAME  "icons\\filename.ico"
+#define IMAGE_SAVE      "icons\\save.ico"
+#define IMAGE_GO        "icons\\go.ico"
+#define IMAGE_STOP      "icons\\stop.ico"
+#define IMAGE_CONTI     "icons\\conti.ico"
+#define IMAGE_RESET     "icons\\reset.ico"
+#define IMAGE_QUIT      "icons\\quit.ico"
+#define IMAGE_HELP      "icons\\help.ico"
+#define IMAGE_ABOUT     "icons\\about.ico"
+#define IMAGE_ZOOM   	"icons\\zoom.ico"
+#define IMAGE_TREECLOSE "icons\\close.ico"
+#define IMAGE_ZOOM   	"icons\\zoom.ico"
+#define IMAGE_TREEOPEN  "icons\\open.ico"
+#define IMAGE_TREECLOSE "icons\\close.ico"
+
+#define GRAPH_YAXIS_DEFALUT_MIN  0.0
+#define GRAPH_YAXIS_DEFALUT_MAX  10.0
+
+//公式表达式控制定义
+#define MAX_CONSTANTS_NUM   19//常量总个数
+#define MAX_FUNCTIONS_NUM   12//函数总个数
+#define MAX_VARIABLES_NUM   MAX_STEP*2//变量总个数
+#define MAX_OPERATORS_NUM   6//操作符个数
+#define MAX_FIELDS          80//字段总个数
+#define MAX_FIELD_STR_LEN   30//每个字符总长度
+#define MAX_EXPRESSION_LEN  300//表达式存储总长度
+
+//开关网络控件的宏定义
+#define MAX_PORTS_NUM 88//仪器端口总数目
+#define CHANNEL_COLOR VAL_GREEN//通道划线颜色
+#define PORT_COLOR VAL_LT_GRAY//通道端口颜色
+#define FRAME_COLOR VAL_DK_GRAY//通道网络边框
+#define MAXINSTRPORTNAMELEN 80//仪器端口名称最大长度
+#define ATTENUATOR_BETWEEN_WIDTH 10//两个衰减器的间隔宽度
+#define ONE_LINK_CTRL_WIDTH 73//通道衰减器的控件宽度
+#define ONE_LINK_CTRL_HEIGHT 54//通道衰减器的控件高度
+#define ONE_PORT_WIDTH 12//端口控件的宽度
+#define ONE_PORT_HEIGHT 12//端口控件的高度
+#define ONE_PORT_SIZE 12//端口控件所占位置大小
+#define ONE_ARROW_LENGTH 23//箭头指示的长度
+#define ONE_ARROW_WIDTH 12//箭头指示的宽度
+
+//警告处理宏定义add20070831
+#define MSG_LEVEL0 0//一般显示
+#define MSG_LEVEL1 -1//一般警告
+#define MSG_LEVEL2 -2//严重警告
+
+#define MSG_COLOR_LEVEL0 VAL_BLACK//一般显示
+#define MSG_COLOR_LEVEL1 VAL_DK_CYAN//一般警告
+#define MSG_COLOR_LEVEL2 VAL_RED//严重警告
+#define MSG_COLOR_EDIT VAL_BLUE//编辑信息的颜色
+
+//系统缺省颜色
+#define WIZARD_EDIT_COLOR VAL_BLUE//向导的编辑字体颜色
+#define WIZARD_EDIT_FRAME_COLOR VAL_LT_GRAY//向导的编辑边框颜色
+#define WIZARD_EDIT_BG_COLOR 0x66CC66L//向导的编辑背景颜色
+#define WIZARD_BG_COLOR VAL_WHITE//向导的背景颜色
+#define WIZARD_PIC_BG_COLOR VAL_GRAY//向导位图的背景颜色
+#define WIZARD_HELP_COLOR VAL_DK_GREEN//向导的提示颜色
+
+#define TREE_ITEM_MARK_ON_COLOR VAL_BLUE//TREE选中时的颜色
+#define TREE_ITEM_MARK_PARTIAL_COLOR VAL_BLACK//TREE部分选中时的颜色
+#define TREE_ITEM_MARK_OFF_COLOR 0xA0A0A0L//TREE未选中时的颜色
+
+//测试结果判据
+#define CHECKOUT_FAILED 0//合格判断不合格
+#define CHECKOUT_SUCCESS 1//合格判断合格
+#define CHECKOUT_BLANK 2//合格判断空
+
+//数据采集线程处理图标
+#define IMAGE_STATUS_SUCCEED  "icons\\succeed.ico"
+#define IMAGE_STATUS_FAIL     "icons\\failed.ico"
+#define IMAGE_STATUS_BLANK    "icons\\blank.ico"
+#define IMAGE_STATUS_RUNNING  "icons\\daq.ico"
+#define IMAGE_STATUS_USERSTOP "icons\\userstop.ico"
+
+#define FLOAT_JINGDU 0.0001//浮点数精度add20070831
+#define MAX_BUF_CHARS 1024//最大的缓冲区的数据个数add20070831
+
+#define MAXINSTRPORT_NAMELEN 80    
+
+//校准宏定义
+#define CAL_CHANS_MAXNUM          72 	   //
+#define CH_TYPE_NUM               16
+#define MAX_CAL_POINT         3201//校准点数 
+#define CAL_VER_ID            "CAL VER 1.3"
+#define CAL_VER_LEN            12
+#define MAX_FONTNAME_LENGTH    256
+/*----------------------------------------------------------------------------*/
+/* 公用变量类型定义                                                           */
+/*----------------------------------------------------------------------------*/
+ typedef struct{ 
+	int  nIndex;
+	char Assetnumber[64];
+	char Assetname[64];
+	char Assetmodel[64];
+	char Effectivedata[64];
+	double dz;
+}INFOFORONEINSTR;
+typedef struct{
+	int nTestInfoNum;
+	INFOFORONEINSTR InfoForOneInstr[30];
+}TESTINSTRINFO;//TDM数据传输仪器信息定义 20160910 wpw
+ 
+ typedef struct tag_Complex{
+  double Real;
+  double Im;
+}Complex;//定义复数数据类型add20070831
+typedef struct
+{
+	char  upinstrname[40];
+	char  upinstrvalue[40];
+	char  downinstrname[40];
+	char  downinstrvalue[40];
+}SWITCHINSTRCONFIG;
+typedef struct
+{
+	char upchannelname[40];
+	char upchannelvalue[40];
+	char downchannelname[40];
+	char downchannevalue[40];
+}SWITCHCHANNELCONFIG;
+typedef struct
+{
+	int upinstrNo;
+	int downinstrNo;
+	int upchannelNo;
+	int downchannelNo;
+	SWITCHINSTRCONFIG instr[MAXINSTR];
+	SWITCHCHANNELCONFIG channel[MAXCHANNEL];
+}SWITCHCONFIG;
+SWITCHCONFIG switchconfig; 
+int nAllChannelNo;
+char *channelName[MAXCHANNEL];  
+typedef enum{
+	CHAN_CAL_NO=0,
+	CHAN_CAL_PASS,
+	CHAN_CAL_FAIL,
+}CAL_STATE;
+
+
+typedef struct{
+   char AllChannelName[CH_NAME_MAXLEN]; 
+   char upChannelName[CH_NAME_MAXLEN]; 
+   char upChannelValue[CH_NAME_MAXLEN];
+   char downChannelName[CH_NAME_MAXLEN]; 
+   char downChannelValue[CH_NAME_MAXLEN];
+   int  nChannelState;//通道使能状态
+  }ONECHANNELNAME;//开关矩阵通道定义
+//定义校准数据结构
+typedef struct {//校准仪器设置数据结构
+    CAL_STATE nCalState; //校准状态,0：未校，1：成功，2：失败
+  	int  bSelChan;  //是否选择通道 1:选择 0:未选
+	char nDutPortName[40];   //UUT端口值
+	char nDutPortType[40];
+	char VectorCalName[MAXINSTRPORT_NAMELEN]; 
+	char VectorS2PName[MAXINSTRPORT_NAMELEN];
+	int  nCalType;
+	char name[40];
+	int  nCalPoints;
+	int  nSourcePowerCalOrNot;
+	double dSourcecalData[MAX_CAL_POINT];
+	double calFreqData[MAX_CAL_POINT];//插损数据 
+	double calData[MAX_CAL_POINT];//插损数据 
+  }CAL_CHAN;
+typedef struct {//校准仪器设置数据结构 
+  int  nCalChannelNum;//有效通道总数目
+  char InstrName[40]; //仪器端口值
+  char nInstrType[40];
+  CAL_CHAN chans[CAL_CHANS_MAXNUM];
+}CALBYONEINSTRPORT;
+typedef struct {//插损数据数据结构
+  int nInstrPortNum;				 
+  CALBYONEINSTRPORT CalByOneInstrPort[CH_TYPE_NUM];
+}CORRECTDATA;
+
+ typedef struct{
+    int    bOutputPulsh;//是否需要输出波形  1:需要 0:不需要
+    int    nOpenPulshChanIndex;
+    double dOpenPulshVoltVal;	 //输出波形电压:单位伏特
+    double dOpenPulshWidth;//输出波形脉宽 :单位秒
+    int    nClosePulshChanIndex;  
+    double dClosePulshVoltVal;	 //关闭输出波形电压:单位伏特
+    double dClosePulshWidth;//输出波形脉宽:单位秒
+    int    nDcPowerChan; //输出直流电源的通道号
+    double dCurrentValue;//电流数值，单位：A
+    double dVoltageValue;//电压数值，单位：V
+    double dSteadyTime;//加电后稳定时间 
+    double dProtectVoltage;
+}DUT_POWER_CTRL;//DUT供电控制数据结构
+
+typedef struct zxcinterface{
+  int nInterfaceType;//仪器接口所属的类别:0,GPIB;1,VXI;2,GPIB-VXI;3,VISA LAN Client(处理同本地GPIB,不支持VXI);
+  int nInterfaceNum;//缺省为0
+  char Address[40];//对应端口值
+  }ZXCINTERFACE;//接口信息数据结构定义
+
+typedef enum{
+  SWITCHOFF,//关闭
+  SWITCHON//打开
+  }SWITCH;//开关状态类型定义
+
+typedef enum{
+  BLANK,//空
+  RUNNING,//运行中
+  SUCCESSFUL,//成功了
+  FAILED,//失败了
+  USERSTOP,//用户暂停
+  }EXECSTATUS;//数据采集处理图标状态类型
+
+typedef struct oneport{
+  char Name[MAXINSTRPORTNAMELEN];//仪器端口连接到被测件的端子名称
+  int nType;//端口对应类型
+  int nValue;//端口对应数值
+  }ONE_PORT_STATUS;//端口状态数据结构
+
+typedef struct{
+  int nID;//控制控件ID
+  int nLeft;//左边位置
+  int nTop;//顶部位置
+  int nWidth;//宽度数值
+  int nHeight;//高度数值
+  int nStatus;//当前的控件状态
+  int nStatusNum;//激活状态时所占的序号
+  }ONE_PORT_CTRL;//端口控件显示控制数据结构
+typedef struct{
+    int nActiveChannelState[64];
+    ONECHANNELNAME ChannelName[64];
+}ParamRemoteStruct;
+typedef struct{
+  Point DutPoint;//保存起始位置
+  Point InstrPoint;//保存结束位置
+  int nID;//控制控件ID1
+  int nLeft;//左边位置1
+  int nTop;//顶部位置1
+  int nWidth;//宽度数值1
+  int nHeight;//高度数值1
+  int nStatus;//当前的控件状态1
+  int nID2;//控制控件ID2
+  int nLeft2;//左边位置2
+  int nTop2;//顶部位置2
+  int nWidth2;//宽度数值2
+  int nHeight2;//高度数值2
+  int nStatus2;//当前的控件状态2
+  }ONE_LINK_CTRL;//通道控件显示控制数据结构
+
+typedef struct{
+  int nType;//当前通道的类型
+  int nStepAttenuatorValue;//步进衰减器使用
+  int nFixedAttenuatorValue;//固定衰减器使用
+  }ONE_CHANNEL_STATUS;//连接状态数据结构
+
+typedef struct{
+  int nPortsNum;//端口数目
+  ONE_PORT_STATUS Ports[MAX_PORTS_NUM];//端口信息
+  ONE_PORT_CTRL Ctrls[MAX_PORTS_NUM];//控件信息
+  }ONESETPORT;//一个端口配置信息数据结构
+
+typedef struct{
+  int nInstrPortValue;//仪器端口
+  int nInstrPortType;//端口类型，保留
+  int nDutPortValue;//被测件端口
+  int nDutPortType;//端口类型，保留
+  }ONELINK;//一个连接的数据结构
+
+typedef struct{
+  int nLinksNum;//连接数目
+  ONELINK Links[MAX_LINKS];//保存连接信息
+  }ONECHANNEL;//一个开关通道的数据结构
+
+typedef struct zxconemachine{
+  int nInstrType;//仪器类型:标网、功率计、频谱仪：管理可变值
+  int nOrder;//仪器顺序号
+  char Name[MAX_INSTR_NAME_LENGTH];//仪器型号名称 
+  char TDFilename[MAX_PATHNAME_LEN];//测试程序驱动文件名称
+  int nInterfaceType;//仪器接口所属的类别:0,GPIB;1,VXI;2,GPIB-VXI;3,Serial
+  char LogicalAddress[MAX_INSTR_NAME_LENGTH*2];//缺省接口逻辑地址：GPIB:0-30;VXI:0-255;GPIB-VXI:0-30;ELSE:0-30
+  char InstrTypeName[MAX_INSTR_TYPE_NAME_LENGTH];//仪器类型名称：管理可变值
+  int  nTotalNum;//仪器总数量
+  int  nDefaultNum;//当前仪器默认编号
+  int  nCurrentNum;//当前仪器编号
+  }ZXCONEMACHINE;//一个仪器设备的数据结构
+typedef struct {
+ZXCONEMACHINE Machines[MAX_MACHINES_NUM];//支持的仪器设备
+int nInstrType;//仪器类型:标网、功率计、频谱仪：管理可变值
+char InstrTypeName[MAX_INSTR_TYPE_NAME_LENGTH];//仪器类型名称：管理可变值
+int  nTotalNum;//仪器总数量
+}INSTRSTRUCT;
+typedef struct zxcinstr{
+  char Name[MAX_INSTR_NAME_LENGTH];//仪器型号名称
+  char InstrTypeName[MAX_INSTR_TYPE_NAME_LENGTH];//仪器类型名称：管理可变值
+  int nInstrType;//仪器类型:标网、功率计、频谱仪：管理可变值 
+  int nEnabled;//是否选择：管理可变值
+  int nCurrentNum;//当前仪器编号:需要赋值，编辑仪器时有效
+  char RemoteMsg[MAX_INSTR_NAME_LENGTH*2];//当前地址:需要赋值，编辑仪器时有效 
+  int nInterfaceType;//当前接口编号:需要赋值，编辑仪器时有效  0,GPIB,1,LAN 2,COm 3 USB
+  char TDFilename[MAX_INSTR_TYPE_NAME_LENGTH];//仪器动态库 
+  }ZXCINSTSTRUCT;//仪器设备库信息数据结构定义
+
+typedef struct systemmakeitem{
+  int nInstrType;//仪器类型:标网、功率计、频谱仪…
+  char InstrTypeName[MAX_INSTR_TYPE_NAME_LENGTH];//仪器类型名称:不可以修改
+  int nInstrSel;//仪器型号选择:HP8510C、AV3615…
+  char InstrName[MAX_INSTR_NAME_LENGTH];//仪器名称:不可以修改
+  int nEnabled;//是否控制有效
+  int nInterfaceType;//仪器接口所属的类别:0,GPIB;1,VXI;2,GPIB-VXI;3,VISA LAN Client(处理同本地GPIB,不支持VXI);:不可以修改
+  int nInterfaceNum;//缺省为0
+  char Address[MAX_INSTR_NAME_LENGTH*2];//如果为GP-IB接口,Address1：0～30;
+  ViSession nHandle;//程控仪器句柄:测量时使用
+  char TDFilename[MAX_PATHNAME_LEN];//测试程序驱动文件名称:不可以修改
+  HINSTANCE TDHandle;//测试程序控制句柄
+  //********************端口信息配置:【统一编号，不可以重复】*************************
+  int nPortsNum;//仪器具有的端口连接数目：0,1,2;
+  }SYSTEM_SETUP;//搭建信息数据结构定义
+
+typedef enum {
+  SYSSAVE,//数据保存
+  SYSLOAD,//数据装入
+  SYSVERIFY//数据检验
+  }SYSACTIONTYPE;//系统搭建处理动作类型
+
+typedef enum {
+  SYSOFF,//指示当前系统信息为空，所有相关控件需要无效
+  SYSON,//当前系统信息有效了，需要使系统相关控件有效
+  CHANGED,//当前系统信息被改变了
+  UNCHANGED//当前系统信息的改变已经被保存了
+  }SYSACTION;//系统信息状态类型
+typedef struct testConfig{ 
+  int    nCalOnOff;
+  int    nUpCalOnOff;
+  int    nDownOnOff;
+  double dCommonDelay;
+  double dStepDelay;
+  int    nSwitchOnOff;
+  int    nTestChannelNum;//测试当前步骤的通道号
+  int    nSendDataToTDM;
+  int    nSendDataToEPM;
+  int    nDaqPlanCounter;
+  int    nDaqStepCounter;
+}TESTCONFIG;
+ typedef struct{
+ char Name[40];
+}NAME;
+typedef struct PlotTextInfo{
+char PlotText[80];
+}PLOTTEXTINFO;
+typedef struct DisplayGraphInfoForOne{
+		char DataName[40];
+}DISPLAYGRAPHINFOFORONE;
+
+
+typedef struct testData{ 
+  int    nDataChannel;
+  double dXValue[MAXDTAECHANNEL][MAXPONTS];
+  double dYValue[MAXDTAECHANNEL][MAXPONTS]; 
+  double dYResultValue[MAXDTAECHANNEL][MAXRESULTS];
+  double dInstrConfig[MAXDTAECHANNEL][MAXRESULTS];
+  double dThroseValue[MAXDTAECHANNEL][40]; 
+  double RemoteValue[MAXDTAECHANNEL][64]; 
+  DISPLAYGRAPHINFOFORONE   RemoteName[MAXDTAECHANNEL][64];
+  DISPLAYGRAPHINFOFORONE   ChannelName[MAXDTAECHANNEL];
+  int    nSweepPoints;
+  int    nResultPoints;
+  int    nCheckState;//0为不合格，1为合格
+  char   TestTime[40];
+  int    nResultTestNum; //TDM使用变量  20160907增加 wpw
+  NAME   ResultName[40]; //TDM使用变量  20160907增加 wpw  
+  int    nResultPlace;//(0代表存放在25里，1代表存在32里)  //TDM使用变量  20160907增加 wpw  
+  int    nTiaojianNum[MAXDTAECHANNEL];
+  NAME   Tiaojian[MAXDTAECHANNEL][20];
+  char   FreqUnit[40];
+  char   Threshold[64]; //TDM使用变量，将各参数指标上传至TDM；
+  char   Coordinate[256];//TDM使用变量，将关键点坐标上传至TDM
+}TESTDATA;
+typedef struct GraphDataDisplayInfo{ 
+   int nPlotTestNums;
+   DISPLAYGRAPHINFOFORONE  DisplayInfoForOne[20];
+   double dXmax;
+   double dXmin;
+   double dYmax;
+   double dYmin;
+   int    nSweepPoint;
+   double dXValue[MAXDTAECHANNEL][MAXPONTS];
+   double dYValue[MAXDTAECHANNEL][MAXPONTS];
+   int    nCheckState;
+}GRAPHDATADISPLAYINFO;
+
+typedef struct OneChannelName {
+	char name[MAX_TIME_STR_LENGTH];
+}ONECHANNELCHANNELNAME;
+
+typedef struct DisplayInfoForOne{
+        char ColunmName[40];
+		ONECHANNELCHANNELNAME DataName[20];
+}DISPLAYINFOFORONE;
+typedef struct TableDataDisplayInfo{ 
+   int nColumnNums;
+   int nRowsNums;
+   DISPLAYINFOFORONE  DisplayInfoForOne[LINES_MAX_NUM];//20160907 wpw
+}TABLEDATADISPLAYINFO;
+
+
+typedef struct table_RecordStruct {
+  char   TimeStr[MAX_TIME_STR_LENGTH];
+  char   TestName[MAX_TIME_STR_LENGTH];
+  char   xunhuanjieduan[MAX_TIME_STR_LENGTH];
+  char   channelName[TABLE_CH_NAME_MAXLEN];
+  char   nPlanName[TABLE_CH_NAME_MAXLEN]; 
+  char   ParamName[MAX_PARAM_LENGTH];//参数名称 
+  double dTemp;
+  ONECHANNELCHANNELNAME RemoteName[MAX_PARAM_LENGTH];
+  double dResultYData[MAX_RESULT_POINTS];
+  double dThoseData[MAX_RESULT_POINTS];
+  double dInstrData[MAX_RESULT_POINTS];
+  double dRemoteData[MAX_RESULT_POINTS];
+  double dXValue[1601];
+  double dYValue[1601];
+  char   TestDllName[TABLE_CH_NAME_MAXLEN]; 
+  int    nSweepPoints;
+  int    nResultPoints;
+  int    nCheckState;
+}TABLEFIN;	
+
+typedef struct DisPlayInfoFromMySql{
+   int nChannelNum;
+   int nColumns;
+   TABLEFIN GraphData[MAXCHANNEL];
+   ONECHANNELCHANNELNAME OneColumsName[40];
+   ONECHANNELCHANNELNAME OneColumsData[MAXCHANNEL][40];
+}DISPLAYINFOFROMMYSQL;
+typedef struct{
+  double dXbeforePoint;
+  double dYbeforePoint;
+  double dMaxValue;
+  double dMinValue;
+  double dYbeforeLimitPoint[2]; 
+}TRENDLINEGRAPH;
+typedef struct{ 
+  char Name[40];
+  double dLimmitValue;
+}LIMMITVALUE;
+
+typedef struct{
+   char   XTreanLineName[40];
+   double dYTreanLineData;
+   int    nTreanLineColor;
+   int    nLimitNum;
+   NAME   nLimitName[40];
+   double dLimitData[2];
+   int    nLimitLineColor;
+}TRENDLINE;			 
+typedef struct{
+   char   Name[40];
+   double dXLineValue[4];
+   double dYLineValue[4];
+   int    nLineColor;
+   int    nPlotPointNum;
+}TRENDLINEFORONE;
+typedef struct{
+  char name[80];  //80->128 wpw20161124
+  double x;
+  double y;
+}PLOTINSTRINFO;
+typedef struct DisPlayInfoForOneChannelFromMySql{ 
+   NAME   ColumnName[40];
+   NAME   ColumnData[40];
+   int    nColumnNum;
+   int    nRowNum;
+   int    nCheckState;//合格状态检测 0-不合格，1-合格，2-为判读
+   int    nDrawGraphOrNot;//0-不绘图，1-绘图
+   int    nGraphNum;//轨迹数量 0表示不绘图
+   int    nSweepPoints;
+   double dXValue[1601];
+   double dYValue[MAXCHANNEL][1601];
+   int    nTrendLineNum; //趋势线数量
+   TRENDLINE TrendLine[40];
+   int    nInstrConfigNum;
+   NAME   InstrConfig[40];
+   double dAxisValue;
+   char   AxisLable[40];
+   double dXmin;
+   double dXmax;
+   double dYmin;
+   double dYmax;
+   int    nPlotTextNum;
+   NAME   PlotTextLable[10];
+   int    nTrendLineNumForOne;
+   TRENDLINEFORONE TrendLineForOne[20];
+   int    nLimmitNum;
+   LIMMITVALUE LimmitValue[20];
+   int   nPlotInstrInfoNum;
+   PLOTINSTRINFO  PlotInstrInfo[3];
+}DISPLAYINFOFORONECHANNELFROMMYSQL;
+typedef struct zxcseqstep{
+  int nPlanCounter;//计划编号
+  int nStepCounter;//步骤编号
+  int nLogOrnot;//是否记录测量数据到数据库表中
+  int nNumber;//参数编号索引
+  unsigned char paramName[MAX_PARAM_LENGTH];//参数名称
+  unsigned char paramTestdllName[MAX_PARAM_LENGTH];//参数名称  
+  EXECSTATUS Status;//标示检测执行状态，以便进程线程管理时使用！
+  int nDaqYear,nDaqMonth,nDaqDay,nDaqHours,nDaqMinutes,nDaqSeconds;//数据采集时间记录(缺省赋值为0)
+  int nUsedTime;//数据采集使用的时间，单位：秒，(缺省赋值为0)。
+  int nMeasureInstrNum;//使用测量仪器数目
+  int nMeasureInstrsType[MAX_INSTRS_NUM];//使用的测量仪器
+  unsigned char BytesInstr[MAX_INSTRS_NUM][MAX_EACHINSTR_BYTES];//保留区域：用于分配参数状态设置信息,需要访问时格式化成特殊格式
+  int nSwitchType;//使用的开关网络类型
+  unsigned char BytesSwitch[MAX_SWITCH_BYTES];//保留区域：用于分配参数状态设置信息,需要访问时格式化成特殊格式
+  int bUsedDut;//是否使用的被测设备 0:使用，1:不使用
+  unsigned char BytesDut[MAX_DUT_BYTES];//保留区域：用于分配参数状态设置信息,需要访问时格式化成特殊格式
+  double dPrevDelayTime;//延时处理
+  int nTreeviewIndex;//在树状视图中所对应的索引
+  int nTreeviewCheckStatus;//测试项目选中状态
+  }SEQSTEP;//测试步骤数据结构定义
+  
+typedef struct{
+  char VectorPortIValue[40];
+  char VectorPortIIIValue[40];
+  char Source1Value[40];
+  char Source2Value[40];
+  char NoiseSourceValue[40];
+  char SpectrumValue[40];
+  char PowerMeterValue[40];
+  char CymometerValue[40];
+  char NetWorkValue[40];
+  char NoiseValue[40];
+  int  nEnableState;
+  char UpChannelValue[40];//仪器端口
+  char DownChannelValue[40];//仪器端口
+  ONECHANNELNAME ChannelName[MAXCHANNEL];
+  }PlanSwitchStruct;//公用开关网络组合
+typedef struct zxcseqplan{
+  EXECSTATUS  Status;//标示计划执行状态，以便进程线程管理时使用！
+  char Title[MAX_TITLE_LEN];//计划标题
+  int nPlanCounter;//计划编号
+  char  DutName[DUT_INFO_LEN];//产品名称
+  char  DutCodeName[DUT_INFO_LEN];//产品代号
+  char  DutSeriesNum[DUT_INFO_LEN];//产品编号
+  char  TestName[DUT_INFO_LEN];//试验名称
+  char  TestStage[DUT_INFO_LEN];//验收级别
+  char  TestAddressStr[DUT_INFO_LEN];//设备名称
+  char  SateName[DUT_INFO_LEN];//卫星名称
+  char  SendNo[DUT_INFO_LEN];//派工单号 
+  char  TestUser[DUT_INFO_LEN];//试验阶段 
+  int nUnitySetState;
+  PlanSwitchStruct PlanSwitch;
+  char  pSerialStr[512];
+  int nCurrStepCounter;//当前正在指示的步骤
+  int nStepsNum;//总步骤数
+  SEQSTEP Steps[MAX_STEP];//结构型指针，目前只考虑频率列表（DISTINCT）
+  char TestIndex[MAX_TIME_STR_LENGTH];//当前测试索引add20070904
+  //辅助视图显示信息
+  int nTreeviewIndex;//在树状视图中所对应的索引
+  int nTreeviewCheckStatus;//测试项目选中状态
+  int nTreeviewCollapsedStatus;//记录折叠状态
+  char sReserved[MAX_MSG_NUM];//保留  
+  char ResultDutTableName[MAX_MSG_NUM];
+  }SEQPLAN;//测试计划数据结构定义
+
+typedef struct zxcsequence{
+  int nPlansNum;//总计划数
+  int nCurrPlanCounter;//当前正在指示的计划
+  int nOptimizationOnOff;//测量过程优化：0－不优化，1－自动优化(缺省:0)
+  SEQPLAN Plans[MAX_PLAN];//最多容纳计划数目 
+  }SEQUENCE;//测试序列数据结构定义
+
+////////////////////////////////////////////////////////////////////////////Begin of 状态设置信息数据结构
+typedef struct{
+    double dThreshold[20][MAXCHANNEL];
+    ONECHANNELNAME ChannelName[64];
+    char Threshold[64];
+}STRUCT_DUT_CTRL_CODE;
+typedef struct{
+    int    nDutType;//使用的被测设备类型
+	int    nControlState;//0:输入 1:输出 2:三态 
+	int    nDev1ChanOutputEnable[MAXCHANNEL];//范围0-7  
+	double dDev1ChanVolt[MAXCHANNEL];//范围0-7 
+    double dMainChanVolt[MAXCHANNEL];//范围0-7
+    double dSecondChanVolt[MAXCHANNEL];//范围0-7
+    double dPinVolt[MAXCHANNEL];//范围0-7
+    int    nDev1ChanMainORSecondOutputEnable[MAXCHANNEL];//范围0-7    
+    double dVoltVal;	 //单位伏特
+    double dPulshWidth;//单位秒
+    int    nInstrType; 
+    int    nDCState;//控制类型 
+    double dDelayTime;//范围0-15  
+    int    nUpOrDown;
+    int    nDev1ChanOutputEnableForAll;//范围0-7  
+    int    nDev1ChanMainORSecondOutputEnableForAll;
+	double dDev1ChanVoltForAll;//范围0-7 
+    double dMainChanVoltForAll;//范围0-7
+    double dSecondChanVoltForAll;//范围0-7
+    double dPinVoltForAll;//范围0-7
+}ParamDutCtrlOrRemoteStruct;
+	
+typedef struct{
+  int nCurrChannel;//当前使用的通道
+  int nOutputStatus;//输出开关状态，1 = 打开；0 = 关闭
+  double dPulsePeriod;//脉冲周期 单位S
+  double dPulseDelay;//脉冲延迟  单位S
+  double dPulseWidth;//脉冲宽度   单位S
+  }ParamGeneratorStruct;//脉冲信号发生器数据结构
+
+typedef struct{
+  int nRegister;//寄存器编号
+  }ParamModulatorStruct;//调制域分析仪数据结构
+
+typedef struct{
+  int nRegisterValue[MAXCHANNEL];//标网寄存器调用
+  double dAttenValue[MAXCHANNEL];
+  double dStartFreq[MAXCHANNEL];//保存扫频起始频率，单位：MHz
+  double dStopFreq[MAXCHANNEL];//保存扫频终止频率，单位：MHz
+  double dSourceLevel[MAXCHANNEL];//平滑值，单位：%
+  int   nSweepPoints[MAXCHANNEL];
+  double dSlope[MAXCHANNEL];
+  double dXdBBand[MAXCHANNEL];
+  double dAttenValueForAll;
+  double dSourceLevelForAll; 
+  double dStartFreqForAll; 
+  double dStopFreqForAll; 
+  double dSlopeForAll;
+  double dXdBBandForAll;
+  }ParamNetworkStruct;//网络分析仪数据结构
+  
+typedef struct{
+  int    nActiveChannel[MAXCHANNEL];//标网寄存器调用
+  double dVolt[MAXCHANNEL];
+  double dPlus[MAXCHANNEL];//保存扫频起始频率，单位：MHz
+  int    nRepeats[MAXCHANNEL];
+  double dProVolt[MAXCHANNEL]; 
+  double dProCuree[MAXCHANNEL];
+  int nActiveChannelForAll;
+  double dVoltForAll;
+  double dPlusForAll;
+  int nRepeatsForAll;
+  }ParamDutCtrlStruct;//网络分析仪数据结构  
+  
+typedef struct{
+   int    nRegisterValue[MAXCHANNEL];//寄存器号 
+   double dAttenValue[MAXCHANNEL];//外置衰减器值 (作为测试杂波点数)
+   double dSweepStartVal[MAXCHANNEL];//测试起始频率  杂波1起始频率
+   double dSweepStopVal[MAXCHANNEL]; //测试终止频率  杂波1终止频率
+   double dSlopeBandVal[MAXCHANNEL]; //测试终止频率 
+   double dXBandVal[MAXCHANNEL];  //XdB带宽
+   double dMeasStartFreq[MAXCHANNEL];//测量起始频率  杂波2起始频率 
+   double dMeasStopFreq[MAXCHANNEL];//测量终止频率   杂波2终止频率 
+   char   RegisterDir[MAX_PARAM_LENGTH];
+   int    nRegisterAutoOrManual;
+   double dAttenValueForAll;
+   double dMeasStartFreqForAll;//测量起始频率
+   double dMeasStopFreqForAll;//测量终止频率
+   double dSlopeBandValForAll;
+   double dXBandValForAll;
+   double dSweepStartValForAll; 
+   double dSweepStopValForAll; 
+  }ParamVectorStruct;//网络分析仪数据结构
+
+typedef struct{
+  char paramName[MAX_PARAM_LENGTH];
+  }PARAMNAME;
+typedef struct{
+   int nStepNum;
+   int nComPareEnableState[MAX_STEP];//比较测试步骤选择
+   int nComPareStepNo[MAX_STEP];
+   PARAMNAME StepParamName[MAX_STEP];
+  }ParamCompareStruct;//比较数据体结构  
+typedef struct {
+char channelname[MAX_PARAM_LENGTH];
+}NOISECHANNELNAME;
+
+typedef struct{
+  int    nFreqMode[MAXCHANNEL];//add20070926  起始终止 0  中心带宽 1
+  int    Frequnit[MAXCHANNEL];//0 Hz 1kHz 2 MHz 3 GHz
+  double dFreqStart[MAXCHANNEL];//中心频率，单位：Hz
+  double dFreqStop[MAXCHANNEL];//频率带宽，单位：Hz  
+  int    nResBWAutoOnoff[MAXCHANNEL];//是否自动分辨率带宽，1 = 打开;0 = 关闭
+  double dResBW[MAXCHANNEL];//分辨率带宽数值，单位：Hz
+  int    nVBWAutoOnoff[MAXCHANNEL];//，是否自动视频带宽，1 = 打开;0 = 关闭
+  double dVBW[MAXCHANNEL];//视频带宽数值，单位：Hz
+  double dRevLevel[MAXCHANNEL];//参考电平，单位：dBm 
+  int    nAmplitScale[MAXCHANNEL];//幅度比例，单位：dB 
+  double dDelayTime[MAXCHANNEL];
+  double dLengthTime[MAXCHANNEL]; 
+  //统一化设置频谱仪参数
+  int    nFreqModeForAll;//add20070926  起始终止 0  中心带宽 1
+  int    FrequnitForAll;//0 Hz 1kHz 2 MHz 3 GHz
+  double dFreqCenterForAll;//中心频率，单位：Hz
+  double dFreqSpanForAll;//频率带宽，单位：Hz
+  double dFreqStartForAll;//中心频率，单位：Hz
+  double dFreqStopForAll;//频率带宽，单位：Hz  
+  int    nResBWAutoOnoffForAll;//是否自动分辨率带宽，1 = 打开;0 = 关闭
+  double dResBWForAll;//分辨率带宽数值，单位：Hz
+  int    nVBWAutoOnoffForAll;//，是否自动视频带宽，1 = 打开;0 = 关闭
+  double dVBWForAll;//视频带宽数值，单位：Hz
+  double dRevLevelForAll;//参考电平，单位：dBm 
+  int    nAmplitScaleForAll;//幅度比例，单位：dB   
+  NOISECHANNELNAME NoiseCalName[MAXCHANNEL];  
+  int    nMixFreqMode[MAXCHANNEL];
+  int    nZhaBoFlag[MAXCHANNEL];
+  int    nZhaBoFlag2[MAXCHANNEL];
+  double dFreqZaBoStart[MAXCHANNEL];//杂波起始频率，单位：Hz
+  double dFreqZaBoStop[MAXCHANNEL];//杂波终止频率，单位：Hz
+  double dFreqZaBoStart2[MAXCHANNEL];//杂波起始频率，单位：Hz
+  double dFreqZaBoStop2[MAXCHANNEL];//杂波终止频率，单位：Hz
+  int    nMixFreqModeForAll;
+  int    nZhaBoFlagForAll;
+  int    nZhaBoFlag2ForAll;
+  double dFreqZaBoStartForAll;//杂波起始频率，单位：Hz
+  double dFreqZaBoStopForAll;//杂波终止频率，单位：Hz
+  double dFreqZaBoStart2ForAll;//杂波起始频率，单位：Hz
+  double dFreqZaBoStop2ForAll;//杂波终止频率，单位：Hz  
+
+  int    nSecXieBoFlag[MAXCHANNEL];//是否测量二次谐波add20081017
+  int    nThrXieBoFlag[MAXCHANNEL];//是否测量三次谐波add20081017
+  int    nSecXieBoFlagForAll;//是否测量二次谐波add20081017
+  int    nThrXieBoFlagForAll;//是否测量三次谐波add20081017  
+  double dOffestStartFreq[MAXCHANNEL];
+  double dOffestStopFreq[MAXCHANNEL];
+  int nRegisterValue[MAXCHANNEL];
+  int nPowerPoints[MAXCHANNEL];
+  int nNoiseCalIndex[MAXCHANNEL];
+  int nPowerPointsForAll;
+  //新增AC/DC扫描模式
+  int nACOrDC;
+  int nSweepType;//0-SWEEP 1-FFT
+  }ParamSpectrumStruct;//频谱仪数据结构
+
+typedef struct{
+  int nInputChannel;//测量输入通道，0 = L;1 = L&R;2 = R
+  int nFunctionType;//测量功能类型，0 = 交流测量功能; 1 = 总失真度(THD+N)测量;2 = 谐波分析(HD);3 = 信噪比测量;4 = 信纳比测量;5 = 直流电平测量;6 = 频率测量
+  int nSourceEnable;//是否控制音频源，1 = 有效;0 = 无效
+  int nOutputChannel;//音频源输出通道，0 = L;1 = L&R;2 = R
+  int nOutputStatus;//音频源输出开关状态，1 = 打开;0 = 关闭
+  double dSourceLevel;//源功率，单位：dBm
+  double dSourceFreq;//源频率，单位：Hz
+  }ParamAudioStruct;//音频分析仪数据结构
+
+typedef struct{
+  int nFunctionType;//测量功能类型，0 = 交流电压;1 = 直流电压;2 = 交流电流;3 = 直流电流
+  }ParamMultimeterStruct;//万用表数据结构
+
+#define MAX_OSC_CHANNELS_NUM  2//最多的示波器通道数目
+typedef struct{
+  int nOnOff;//通道状态 开/关
+  int nProbeCoeff;//探头系数 1/10/20/100
+  int nCoupling;//输入耦合 DC/AC/GND
+  double dVerticalRange;//垂直范围：伏/度
+  double dVerticalOffset;//垂直偏移
+  }OSCCHANNEL;//数字存储示波器通道设置数据结构
+
+typedef struct{
+  int nEdgeTrigSource;//边沿触发源：通道1--通道4
+  int nEdgeTrigSlope;//边沿触发斜率：上升、下降
+  int nEdgeTrigMode;//边沿触发模式：正常、自动
+  }OSCEDGETRIGGER;//数字存储示波器边沿触发设置数据结构
+
+typedef struct{
+  int nCurrChannel;//指示当前的通道
+  OSCCHANNEL OscChannels[MAX_OSC_CHANNELS_NUM];//保存示波器的通道设置状态
+  double dTimebaseDelay;//时基延迟
+  double dTimebaseRange;//时基范围
+  int nAcquireMode;//采样模式：正常、平均、包络,如果是平均，需要设置平均次数
+  int nAverageValue;//平均次数：2～2048
+  int nMeasureParamType;//测量参数类型
+  int nTriggerClass;//触发种类：边沿、视频
+  OSCEDGETRIGGER EdgeTriggerContent;//边沿触发内容
+  int nRunStatus;//运行状态：1，运行；0，停止。
+  int nAutoSetOnOff;//是否进行自动设置：1，是；0，否。
+  }ParamOscillographStruct;//示波器数据结构
+
+typedef struct{
+  int nRFOutputStatus;//保存射频开关输出状态，1 = 打开;0 = 关闭
+  //输出功率所用
+  double dCarrierFreq[MAXCHANNEL];//保存点频载频，单位：Hz
+  double dSourceLevel[MAXCHANNEL];//保存源功率，单位：dBm
+  //输入输出特性时所需
+  double dStartLevel[MAXCHANNEL];//起始功率
+  double dStopLevel[MAXCHANNEL]; //终止功率
+  double dMidLevel[MAXCHANNEL];  //中间点
+  double dStepLevel[MAXCHANNEL]; // 功率步长
+  double dStepLevel2[MAXCHANNEL]; // 功率步长
+  //信号源配合频谱仪及功率计做扫描特性
+  double dStartFreq[MAXCHANNEL];//保存模拟扫频起始频率，单位：Hz
+  double dStopFreq[MAXCHANNEL];//保存模拟扫频终止频率，单位：Hz
+  double dStepFreq[MAXCHANNEL];	 //2010
+  double dSweepTime[MAXCHANNEL];//保存扫描时间，单位：秒
+  double dFreqSpan[MAXCHANNEL];
+  double dPowerForAll;
+  double dFreqForAll;
+  double dFreqStartForAll; 
+  double dFreqStopForAll;
+  double dFreqStepForAll;
+  double dFreqTimeForAll;
+  double dFreqSpanForAll;  
+  double dStartLevelForAll;//起始功率
+  double dStopLevelForAll; //终止功率
+  double dMidLevelForAll;  //中间点
+  double dStepLevelForAll; // 功率步长
+  double dStepLevel2ForAll; // 功率步长
+  int nPulseModeOn;//脉冲开关
+  double dPulsePeriod;//脉冲周期
+  double dPulseWidth;//脉宽
+  double dLimitMaxPowerVal;
+  double dLimitMinPowerVal;
+  double dLimitDefaultFreqVal;
+  double dLimitDefaultPowerVal;
+  }ParamSourceStruct;//信号源数据结构
+
+typedef struct{
+  int nActiveChannel[MAXCHANNEL];//当前使用的通道
+  int nResolutionValue[MAXCHANNEL];
+  int nActiveChannelForAll;
+  int nResolutionValueForAll;
+  }ParamCymometerStruct;//频率计数据结构
+typedef struct {
+  int nUpCalEnable;
+  int nDownCalEnable;
+  NOISECHANNELNAME NoiseCalName[MAXCHANNEL];
+  }ParamNoiseStruct;//噪声仪数据结构定义
+//开关网络处理采用：单次或连续两种处理类型。单次用于直接驱动一个通道，连续用于用户需要在测试过程中改变信号路由的情况。
+typedef struct{
+  int  nChannelsNum;//测试通道数目.(0～MAX_CHANNELS)
+  char nInstrUpPortValue[40];//仪器端口
+  char nInstrDownPortValue[40];//仪器端口
+  ONECHANNELNAME ChannelName[MAXCHANNEL];
+  int  nEable;
+  char UpChannelName[40];
+  char DownChannelName[40];
+  }CommonSwitchStruct;//公用开关网络组合
+
+typedef struct{ 
+  int    nDcPowerType;
+  int    nChannelActive;
+  double dVolt;
+  double dProtVolt;
+  int    nProtVoltEnable;
+  double dProtCurre;
+  int    nProtCurreEnable;
+  char   address[128];
+  }ParamDCPowerStruct;//程控直流电源的数据结构
+
+#define MAX_WAVEFORM_CHANNELS 2//最大的波形发生器通道数
+typedef struct{
+  int nOutputStatus;//输出状态，0 = 关闭；1 = 打开
+  int nOperatingMode;//操作波形的模式，0 = 脉冲波形；1 = 正弦波；2 = 方波
+  double dPulseDelay,dPulseWidth,dRiseEdge,dFallEdge;//脉冲延迟（单位：%）、宽度（单位：%）、上升沿（单位：%）、下降沿（单位：%）
+  double dSinePhaseState;//正弦波的相位状态，单位：°
+  double dSquareDuty;//方波的占空比，单位：%
+  
+  double dFreqValue;//频率数值，单位：Hz
+  double dAmplitValue;//幅度数值，单位：V
+  double dOffsetValue;//偏移数值，单位：V
+  int nTriggerMode;//触发模式，0 = Cont；1 = Trig；2 = Gated；3 = Burst
+  int nTriggerSource;//触发源，0 = Internal；1 = External
+  double dTriggerPeriod;//触发周期，单位：S
+  double dTriggerLevel;//触发电平，单位：V
+  }WAVEFORMCHANNEL_DEF;//波形发生器通道的数据结构定义
+
+typedef struct{
+  int nChannelsNum;//有效的通道数目
+  WAVEFORMCHANNEL_DEF Channels[MAX_WAVEFORM_CHANNELS];//保存通道信息
+  }ParamWaveformStruct;//波形发生器的数据结构
+
+#define MAX_LOAD_CHANNELS 3//最大的电子负载通道数
+typedef struct{
+  int nInputStatus;//输入状态，1 = 打开；0 = 关闭
+  int nOperatingMode;//操作模式，0 = 电流，1 = 电阻，2 = 电压
+  int nVlotageType;//电压设置类型
+  double dVoltageValue;//设置电压数值，单位：V
+  int nCurrentType;//电流设置类型
+  double dCurrentValue;//设置电流数值，单位：A
+  int nResistanceType;//电阻设置类型
+  double dResistanceValue;//设置电阻数值，单位：Ω
+  }LOADCHANNEL_DEF;//电子负载通道的数据结构定义
+
+typedef struct{
+  int nActiveChannel;//当前激活的通道，0 = 通道1；1 = 通道2；2 = 通道3；3 = 通道4；4 = 通道5
+  int nChannelsNum;//有效的通道数目，缺省为5
+  LOADCHANNEL_DEF Channels[MAX_LOAD_CHANNELS];//保存通道信息
+  }ParamLoadStruct;//电子负载的数据结构
+
+#define MAX_POWERMETER_CHANNELS 2//最大的功率计通道数
+
+typedef struct{
+  int nActiveChannel[MAXCHANNEL];//当前激活的通道，0 = 通道1；1 = 通道2，缺省：通道1(TP开发时依据此变量进行设置通道状态)
+  double dFreqGene[MAXCHANNEL];//频率因子，单位：Hz，缺省：1GHz 
+  double dAttenVal[MAXCHANNEL];//
+  int nActiveChannelForAll;//当前激活的通道，0 = 通道1；1 = 通道2，缺省：通道1(TP开发时依据此变量进行设置通道状态)
+  double dFreqGeneForAll;//频率因子，单位：Hz，缺省：1GHz 
+  double dAttenValForAll;//
+  }ParamPowermeterStruct;//功率计的数据结构
+
+#define MAX_DATAIO_PORTS 8//最大的数字IO控制端口数目
+typedef struct{
+  short nDataValue;//数值，范围：0～255，缺省：0
+  short nType;//状态类型，0 = 输入；1 = 输出
+  short nClockMode;//时钟电路模式，0 = 输入；1 = 输出
+  short nClockSource;//时钟电路源，0 = 子序列事件；1 = 输入触发；2 = 输出触发；3 = 地
+	short nPolarity;//极性，0 = 正向；1 = 反向，缺省：0
+	short nInputTriggerState;//输入触发状态，0 = 有效；1 = 无效
+	short nInputTriggerLine;//输入触发线，范围：0～7，缺省：0
+	short nOutputTriggerState;//输出触发状态，0 = 有效；1 = 无效
+	short nOutputTriggerLine;//输出触发线，范围：0～7，缺省：0
+	short nOutputTriggerSource;//输出触发源，范围：0～7，缺省：0
+	short nInterruptSource;//中断触发源，0 = 外部时钟0；1 = 外部时钟1；2 = 外部时钟2；3 = 外部时钟3；4 = 外部时钟4；5 = 外部时钟5；6 = TRIGOUT；7 = 关闭
+	short nTransitionType;//中断转换类型，0 = 正；1 = 负
+  }DATAIOPORT_DEF;//数字IO单个端口的数据结构定义
+
+typedef struct{
+  int nPortsNum;//有效的端口数目
+  DATAIOPORT_DEF Ports[MAX_DATAIO_PORTS];//保存端口状态信息
+  }ParamDataIOStruct;//数字IO的数据结构
+
+//逻辑分析仪的数据结构：为Agilent16700而设计
+#define MAX_HOSTNAME_CHARS 30//最大的主机名称的字符个数
+typedef struct{
+  char HostName[MAX_HOSTNAME_CHARS];//远控主机名称，缺省："ATE_ANALYZER"
+//  char StatusFilename[MAX_PATHNAME_LEN];//状态文件名称
+  //处理原则，获取采集数据到本地，本地进行分析处理。
+  }ParamLogicAnaStruct;//逻辑分析仪的数据结构
+
+//自动调配器的数据结构：为AV3011/AV3011A而设计
+typedef struct{
+	int nWorkMode;//是否源模式还是负载模式
+	int nSteps;//当前步数，范围：0～XXX。
+	int nAxis;//指需要运行的坐标轴，0 = X轴，1 = Y轴。
+	int nDirect;//指控制电机运行的方向，0 = 向后，1 = 向前。
+	}ParamAdapterStruct;//自动调配器数据结构
+
+////////////////////////////////////////////////////////////////////////////End of 状态设置信息数据结构
+
+#define MAX_PLANENUM_LEN 80//装备编号字符串的长度
+#define MAX_UUT_MSG 255//UUT信息最多字符个数
+#define MAX_ARMYNAME_LEN 50//部队名称的最大长度
+#define MAX_DATE_CHARS 50//测量日期的最大长度
+#define MAX_PLACENAME_CHARS 108//自动测试地点名称最大长度
+#define MAX_HUMIDITY_CHARS 20//测试湿度字符串最大长度
+#define MAX_TEMPERATURE_CHARS  50
+
+//#define MAX_FIELD_CHARS 255//表记录中域字符串的最大长度
+//#define NORMAL_FIELD_CHARS 100//表记录中域字符串的一般长度
+#define UUTBLANKBMPFILENAME "blank.bmp"
+
+typedef struct uutinfo{
+  int   nIndex;//UUT编号索引
+  char  Title[MAX_UUT_MSG];//UUT名称
+  
+  char AutomaticSeqFilename[MAX_UUT_MSG];//自动测试时需要调用的测试序列文件名称
+  char BitmapFilename[MAX_UUT_MSG];//UUT位图文件名称
+  
+  char PartNumber[MAX_UUT_MSG];//UUT编号
+  
+  char SerialNumber[MAX_UUT_MSG];////UUT序列号
+  
+  char Revision[MAX_UUT_MSG];//型号
+  
+  }UUTINFO;//UUT信息数据结构
+  
+ /* 
+  typedef struct uutinfo{
+  int nIndex;//UUT编号索引
+  char UUT_Name[NORMAL_FIELD_CHARS];//装备名称
+  char UUT_ID[NORMAL_FIELD_CHARS];//装备识别码
+  char UUT_Manufacturer_ID[NORMAL_FIELD_CHARS];//生产厂家代码
+  char UUT_Serial_ID[NORMAL_FIELD_CHARS];//出厂序号
+  char UUT_Prod_Batch_Date[NORMAL_FIELD_CHARS];//生产日期
+  char UUT_HW_Version[NORMAL_FIELD_CHARS];//硬件版本
+  char UUT_Desc[MAX_FIELD_CHARS];//设备描述
+  char UUT_PIC_Filename[MAX_FIELD_CHARS];//装备照片文件名称
+  int nTPIndex;//测试程序索引
+  char TP_Title[256];//测试程序标题
+	char RemoteDescriptor[NORMAL_FIELD_CHARS];//远控通信接口描述
+  }UUTINFO;//UUT信息数据结构
+  */ 
+
+typedef struct lableinfo{
+  char ArmyName[MAX_ARMYNAME_LEN];//部队名称的长度
+  char PlaneNum[MAX_PLANENUM_LEN];//装备号的长度
+  char UUTTitle[MAX_UUT_MSG];//UUT名称,只读
+  char UUTSerialNum[MAX_UUT_MSG];//UUT序列号
+  char Username[MAX_USERNAME_CHARS];//用户名称,只读
+  char Date[MAX_DATE_CHARS];//测试日期,只读
+  char Place[MAX_PLACENAME_CHARS];//测试地点
+  double Temperature;//测试温度 char Temperature[MAX_TEMPERATURE_CHARS]
+  double Humidity;//测试湿度 char Humidity[MAX_HUMIDITY_CHARS]
+  }METRICINFOS;//计量信息数据结构
+
+/*----------------------------------------------------------------------------*/
+/* 外部变量声明                                                               */
+/*----------------------------------------------------------------------------*/
+
+
+/*----------------------------------------------------------------------------*/
+/* 外部函数声明                                                               */
+/*----------------------------------------------------------------------------*/
+
+extern int GetDefaultFileName(char *iniFile,char *seqfile,char *calfile, char *pErrMsg);//得到默认文件
+extern int SetDefaultFileName(char *iniFile,char *seqfile,char *calfile, char *pErrMsg);//设置文件
+
+
+extern void ShowSystemErrorMsg(int nStatusCode,int nClassCode,char *msg);//显示系统出错信息
+extern void GetInstrRemoteCommandMsg(SYSTEM_SETUP systemsetup,char *msg);//取得仪器设备的程控接口命令串
+extern void GetInstrRemoteInterfaceMsg(int nInterfaceType,int nInterfaceNum,char *LogicalAddress,char *msg);//根据控制信息获取程控接口命令串
+extern int SelfStructAutoCheck(char *pErrMsg);//应用程序状态信息自身数据检查
+
+extern int LoadAdapterTDFromDllFile(char* pFilename,HMODULE *pDllModule);//调配器动态库装入:用完必须释放(*pDllModule)
+extern int LoadDCPowerTDFromDllFile(char* pFilename,HMODULE *pDllModule);//程控直流电源动态库装入:用完必须释放(*pDllModule)
+extern int LoadDCModuleTDFromDllFile(char* pFilename,HMODULE *pDllModule);//程控电源模块动态库装入:用完必须释放(*pDllModule)
+extern int LoadLoadTDFromDllFile(char* pFilename,HMODULE *pDllModule);//电子负载动态库装入:用完必须释放(*pDllModule)
+extern int LoadWaveformTDFromDllFile(char* pFilename,HMODULE *pDllModule);//波形发生器动态库装入:用完必须释放(*pDllModule)
+extern int LoadNoisemeterTDFromDllFile(char* pFilename,HMODULE *pDllModule);//噪声系数分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadGeneratorTDFromDllFile(char* pFilename,HMODULE *pDllModule);//脉冲信号发生器动态库装入:用完必须释放(*pDllModule)
+extern int LoadPowermeterTDFromDllFile(char* pFilename,HMODULE *pDllModule);//功率计动态库装入:用完必须释放(*pDllModule)
+extern int LoadSpectrumTDFromDllFile(char* pFilename,HMODULE *pDllModule);//频谱分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadDataIOTDFromDllFile(char* pFilename,HMODULE *pDllModule);//数字IO动态库装入:用完必须释放(*pDllModule)
+extern int LoadDutCtrlTDFromDllFile(char* pFilename,HMODULE *pDllModule);//指令发生器动态库装入:用完必须释放(*pDllModule) 
+extern int LoadLogicAnaTDFromDllFile(char* pFilename,HMODULE *pDllModule);//逻辑分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadRFSource1TDFromDllFile(char* pFilename,HMODULE *pDllModule);//激励信号源1动态库装入:用完必须释放(*pDllModule)
+extern int LoadRFSource2TDFromDllFile(char* pFilename,HMODULE *pDllModule);//激励信号源2动态库装入:用完必须释放(*pDllModule)
+extern int LoadRFSource3TDFromDllFile(char* pFilename,HMODULE *pDllModule);//激励信号源3动态库装入:用完必须释放(*pDllModule)
+extern int LoadOscillographTDFromDllFile(char* pFilename,HMODULE *pDllModule);//示波器动态库装入:用完必须释放(*pDllModule)
+extern int LoadModulatorTDFromDllFile(char* pFilename,HMODULE *pDllModule);//调制域分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadCymometerTDFromDllFile(char* pFilename,HMODULE *pDllModule);//频率计动态库装入:用完必须释放(*pDllModule)
+extern int LoadMismeterTDFromDllFile(char* pFilename,HMODULE *pDllModule);//误码测试仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadMultimeterTDFromDllFile(char* pFilename,HMODULE *pDllModule);//数字万用表动态库装入:用完必须释放(*pDllModule)
+extern int LoadFunsTDFromDllFile(char* pFilename,HMODULE *pDllModule);//函数发生器动态库装入:用完必须释放(*pDllModule)
+extern int LoadSwitchTDFromDllFile(char* pFilename,HMODULE *pDllModule);//开关网络动态库装入:用完必须释放(*pDllModule)
+extern int LoadAudioTDFromDllFile(char* pFilename,HMODULE *pDllModule);//音频分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadProtocolTDFromDllFile(char* pFilename,HMODULE *pDllModule);//协议分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadStatusTDFromDllFile(char* pFilename,HMODULE *pDllModule);//状态控制器动态库装入:用完必须释放(*pDllModule)
+extern int LoadNetworkTDFromDllFile(char* pFilename,HMODULE *pDllModule);//标量网络分析仪动态库装入:用完必须释放(*pDllModule)
+extern int LoadVectorTDFromDllFile(char* pFilename,HMODULE *pDllModule);//矢量网络分析仪动态库装入:用完必须释放(*pDllModule)
+
+extern int GetAdapterAllProcess(HINSTANCE hDll);//获取调配器的所有IVI测试驱动函数:带公用函数
+extern int GetGeneratorAllProcess(HINSTANCE hDll);//获取脉冲信号发生器的所有IVI测试驱动函数:带公用函数
+extern int GetPowermeterAllProcess(HINSTANCE hDll);//获取功率计的所有IVI测试驱动函数:带公用函数
+extern int GetSpectrumAllProcess(HINSTANCE hDll);//获取频谱分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetDataIOAllProcess(HINSTANCE hDll);//获取数字IO的所有IVI测试驱动函数:带公用函数
+extern int GetLogicAnaAllProcess(HINSTANCE hDll);//获取逻辑分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetRFSource1AllProcess(HINSTANCE hDll);//获取激励信号源1的所有IVI测试驱动函数:带公用函数
+extern int GetRFSource2AllProcess(HINSTANCE hDll);//获取激励信号源2的所有IVI测试驱动函数:带公用函数
+extern int GetRFSource3AllProcess(HINSTANCE hDll);//获取激励信号源3的所有IVI测试驱动函数:带公用函数
+extern int GetOscillographAllProcess(HINSTANCE hDll);//获取示波器的所有IVI测试驱动函数:带公用函数
+extern int GetModulatorAllProcess(HINSTANCE hDll);//获取调制域分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetCymometerAllProcess(HINSTANCE hDll);//获取频率计的所有IVI测试驱动函数:带公用函数
+extern int GetMismeterAllProcess(HINSTANCE hDll);//获取误码测试仪的所有IVI测试驱动函数:带公用函数
+extern int GetMultimeterAllProcess(HINSTANCE hDll);//获取数字万用表的所有IVI测试驱动函数:带公用函数
+extern int GetWaveformAllProcess(HINSTANCE hDll);//获取波形发生器的所有IVI测试驱动函数:带公用函数
+extern int GetSwitchAllProcess(HINSTANCE hDll);//获取开关网络的所有IVI测试驱动函数:带公用函数
+extern int GetNoisemeterAllProcess(HINSTANCE hDll);//获取噪声系数分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetAudioAllProcess(HINSTANCE hDll);//获取音频分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetStatusAllProcess(HINSTANCE hDll);//获取状态控制器的所有IVI测试驱动函数:带公用函数
+extern int GetProtocolAllProcess(HINSTANCE hDll);//获取协议分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetNetworkAllProcess(HINSTANCE hDll);//获取标量网络分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetVectorAllProcess(HINSTANCE hDll);//获取矢量网络分析仪的所有IVI测试驱动函数:带公用函数
+extern int GetLoadAllProcess(HINSTANCE hDll);//获取电子负载的所有IVI测试驱动函数:带公用函数
+extern int GetDCPowerAllProcess(HINSTANCE hDll);//获取程控直流电源的所有IVI测试驱动函数:带公用函数
+extern int GetDCModuleAllProcess(HINSTANCE hDll);//获取程控直流电源的所有IVI测试驱动函数:带公用函数
+
+extern int InitGeneratorDllFunctions(HINSTANCE hDll);//初始化脉冲信号发生器所有专用函数句柄:不带共用函数
+extern int InitPowermeterDllFunctions(HINSTANCE hDll);//初始化功率计所有专用函数句柄:不带共用函数
+extern int InitSpectrumDllFunctions(HINSTANCE hDll);//初始化频谱分析仪所有专用函数句柄:不带共用函数
+extern int InitRFSource1DllFunctions(HINSTANCE handle);//初始化信号源1所有专用函数句柄:不带共用函数
+extern int InitRFSource2DllFunctions(HINSTANCE handle);//初始化信号源2所有专用函数句柄:不带共用函数
+extern int InitRFSource3DllFunctions(HINSTANCE handle);//初始化信号源3所有专用函数句柄:不带共用函数
+extern int InitOscillographDllFunctions(HINSTANCE hDll);//初始化示波器所有专用函数句柄:不带共用函数
+extern int InitCymometerDllFunctions(HINSTANCE hDll);//初始化频率计所有专用函数句柄:不带共用函数
+extern int InitMismeterDllFunctions(HINSTANCE hDll);//初始化误码测试仪所有专用函数句柄:不带共用函数
+extern int InitMultimeterDllFunctions(HINSTANCE hDll);//初始化数字万用表所有专用函数句柄:不带共用函数
+extern int InitWaveformDllFunctions(HINSTANCE hDll);//初始化波形发生器所有专用函数句柄:不带共用函数
+extern int InitSwitchDllFunctions(HINSTANCE hDll);//初始化开关网络所有专用函数句柄:不带共用函数
+extern int InitAudioDllFunctions(HINSTANCE hDll);//初始化音频分析仪所有专用函数句柄:不带共用函数
+extern int InitProtocolDllFunctions(HINSTANCE hDll);//初始化协议分析仪所有专用函数句柄:不带共用函数
+extern int InitLoadDllFunctions(HINSTANCE hDll);//初始化电子负载所有专用函数句柄:不带共用函数
+extern int InitDCPowerDllFunctions(HINSTANCE hDll);//初始化程控直流电源所有专用函数句柄:不带共用函数
+
+typedef void (*DLL_get_TD_infos)(int *nInstType,char *InstName,int *nInterfaceType,char *nAddress);//取得测试驱动程序的缺省配置信息
+DLL_get_TD_infos get_TD_infos;
+
+//////////////////////////////////////////////////////////////////////////Following are autocodes.
+
+//////////////////////////////////////////////////////////////////////逻辑分析仪 Begin of AutoCodes(08:19:50 13-07-2005)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——逻辑分析仪
+typedef int (*DLL_LogicAnaInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//逻辑分析仪初始化
+typedef int (*DLL_LogicAnaReset)(ViSession nHandle, char *pErrMsg);//复位逻辑分析仪
+typedef int (*DLL_LogicAnaConfigSampleClock)(ViSession nHandle,int nClockMode,char* pErrMsg);//采样的内外时钟选择
+typedef int (*DLL_LogicAnaConfigSampleDepth)(ViSession nHandle,int nDepthValue,char* pErrMsg);//设置采样存储深度
+typedef int (*DLL_LogicAnaConfigInternalClockSampleFreq)(ViSession nHandle,int nFreqValue,char* pErrMsg);//设置内时钟采样频率
+typedef int (*DLL_LogicAnaConfigGlitchStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//设置毛刺使能状态
+typedef int (*DLL_LogicAnaConfigGateVoltage)(ViSession nHandle,float fGateVoltageA, float fGateVoltageB,float fGateVoltageC,char* pErrMsg);//设置门限电平
+typedef int (*DLL_LogicAnaConfigDelay)(ViSession nHandle,float fDelay,int nDepth,char* pErrMsg);//设置触发延迟状态
+typedef int (*DLL_LogicAnaConfigTrigger)(ViSession nHandle,int nTriggerMode,int nPipeEdge,int nPipeValue,int nGlitchValue,char* pErrMsg);//设置触发状态
+typedef int (*DLL_LogicAnaPerformRunStop)(ViSession nHandle,int nOnoff,char* pErrMsg);//执行采样处理
+typedef int (*DLL_LogicAnaQueryData)(ViSession nHandle,unsigned short int *pnDataValue,unsigned short int *pnGlitchValue,char* pErrMsg);//执行数据采集并返回结果值
+typedef int (*DLL_LogicAnaClose)(ViSession nHandle,char* pErrMsg);//关闭逻辑分析仪
+typedef int (*DLL_set_LogicAna_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_LogicAnaInit  LogicAnaInit;
+DLL_LogicAnaReset  LogicAnaReset;
+DLL_LogicAnaConfigSampleClock  LogicAnaConfigSampleClock;
+DLL_LogicAnaConfigSampleDepth  LogicAnaConfigSampleDepth;
+DLL_LogicAnaConfigInternalClockSampleFreq  LogicAnaConfigInternalClockSampleFreq;
+DLL_LogicAnaConfigGlitchStatus  LogicAnaConfigGlitchStatus;
+DLL_LogicAnaConfigGateVoltage  LogicAnaConfigGateVoltage;
+DLL_LogicAnaConfigDelay  LogicAnaConfigDelay;
+DLL_LogicAnaConfigTrigger  LogicAnaConfigTrigger;
+DLL_LogicAnaPerformRunStop  LogicAnaPerformRunStop;
+DLL_LogicAnaQueryData  LogicAnaQueryData;
+DLL_LogicAnaClose  LogicAnaClose;
+DLL_set_LogicAna_Debugflag  set_LogicAna_Debugflag;
+//////////////////////////////////////////////////////////////////////逻辑分析仪 End of AutoCodes(08:19:50 13-07-2005)
+
+//////////////////////////////////////////////////////////////////////程控直流电源 Begin of AutoCodes(07:35:25 15-06-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——程控直流电源
+typedef int (*DLL_OpenInspect)(ViRsrc resourceName,unsigned int* pnHandle,int nInstrType,int nPortType,int nCom, char *pErrMsg);//程控直流电源初始化
+typedef int (*DLL_CloseInspect)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom, char *pErrMsg);//程控直流电源复位
+typedef int (*DLL_SetOutputState)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,int *nChanState,int nState, char *pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_SetnMainOrSecondState)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,double dFreq,int *nChanState,int *nState, double *dMainVolt,double *dSecondVolt,double *dPinVolt,double *dVolt, char *pErrMsg);//设置程控直流电源的输入状态
+typedef int (*DLL_ReadMultCurrDataFromInspect)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,int nChan,double *pTempVal, char *pErrMsg);//设置程控直流电源的电压(V)
+typedef int (*DLL_ReadOneVoltDataFromInspect)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,int nChan,double *pTempVal, char *pErrMsg);//设置程控直流电源的电流(A)
+typedef int (*DLL_ReadOneMultVoltDataFromInspect)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,int nChan,double *pTempVal, char *pErrMsg);//设置过压保护
+typedef int (*DLL_SetnnAttenValue)(unsigned int pnHandle,int nInstrType,int nPortType,int nCom,double dFreq,int *nChanState,double dVolt,int nPuluse , char *pErrMsg); 
+typedef int (*DLL_set_DCPower_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_OpenInspect  OpenInspect;
+DLL_CloseInspect  CloseInspect;
+DLL_SetOutputState  SetOutputState;
+DLL_SetnMainOrSecondState  SetnMainOrSecondState;
+DLL_ReadMultCurrDataFromInspect  ReadMultCurrDataFromInspect;
+DLL_ReadOneVoltDataFromInspect  ReadOneVoltDataFromInspect;
+DLL_ReadOneMultVoltDataFromInspect  ReadOneMultVoltDataFromInspect;
+DLL_SetnnAttenValue  SetnnAttenValue;
+DLL_set_DCPower_Debugflag  set_DCPower_Debugflag;
+//////////////////////////////////////////////////////////////////////程控直流电源 End of AutoCodes(07:35:25 15-06-2006)
+ /*
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——程控直流电源
+typedef int (*DLL_DCPowerInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//程控直流电源初始化
+typedef int (*DLL_DCPowerReset)(ViSession nHandle, char *pErrMsg);//程控直流电源复位
+typedef int (*DLL_DCPowerConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_DCPowerConfigOutputStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//设置程控直流电源的输入状态
+typedef int (*DLL_DCPowerConfigVoltage)(ViSession nHandle,double dVoltageValue,char* pErrMsg);//设置程控直流电源的电压(V)
+typedef int (*DLL_DCPowerConfigCurrent)(ViSession nHandle,double dCurrentValue,char* pErrMsg);//设置程控直流电源的电流(A)
+typedef int (*DLL_DCPowerConfigProtVolt)(ViSession nHandle,double dProtVoltValue,char* pErrMsg);//设置过压保护
+typedef int (*DLL_DCPowerConfigProtCurrStatus)(ViSession nHandle,int nOnOff,char* pErrMsg);//设置过流保护开关
+typedef int (*DLL_DCPowerConfigProtClear)(ViSession nHandle,char* pErrMsg);//清除保护 
+typedef int (*DLL_DCPowerQueryData)(ViSession nHandle,double *pdVoltageValue,double *pdCurrentValue,char *pErrMsg); //查询当前通道的控制电压与电流
+typedef int (*DLL_DCPowerClose)(ViSession nHandle,char* pErrMsg);//关闭程控直流电源
+typedef int (*DLL_set_DCPower_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_DCPowerInit  DCPowerInit;
+DLL_DCPowerReset  DCPowerReset;
+DLL_DCPowerConfigActiveChannel  DCPowerConfigActiveChannel;
+DLL_DCPowerConfigOutputStatus  DCPowerConfigOutputStatus;
+DLL_DCPowerConfigVoltage  DCPowerConfigVoltage;
+DLL_DCPowerConfigCurrent  DCPowerConfigCurrent;
+DLL_DCPowerConfigProtVolt  DCPowerConfigProtVolt;
+DLL_DCPowerConfigProtCurrStatus  DCPowerConfigProtCurrStatus;
+DLL_DCPowerConfigProtClear  DCPowerConfigProtClear;
+DLL_DCPowerQueryData  DCPowerQueryData;
+DLL_DCPowerClose  DCPowerClose;
+DLL_set_DCPower_Debugflag  set_DCPower_Debugflag;
+//////////////////////////////////////////////////////////////////////程控直流电源 End of AutoCodes(07:35:25 15-06-2006)
+															   */
+//////////////////////////////////////////////////////////////////////脉冲信号发生器 Begin of AutoCodes(16:17:39 25-01-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——脉冲信号发生器
+typedef int (*DLL_GeneratorInit)(ViRsrc resourceName,ViSession* pnHandle,char* pErrMsg);//脉冲信号发生器初始化
+typedef int (*DLL_GeneratorReset)(ViSession nHandle,char* pErrMsg);//脉冲信号发生器复位
+typedef int (*DLL_GeneratorConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_GeneratorConfigOutputStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//脉冲信号发生器输出状态
+typedef int (*DLL_GeneratorConfigSignal)(ViSession nHandle,double dPulsePeriod, double dPulseDelay,double dPulseWidth,char *pErrMsg);//脉冲信号发生器脉冲设置
+typedef int (*DLL_GeneratorClose)(ViSession nHandle,char *pErrMsg);//脉冲信号发生器关闭
+typedef int (*DLL_set_Generator_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+DLL_GeneratorInit  GeneratorInit;
+DLL_GeneratorReset  GeneratorReset;
+DLL_GeneratorConfigActiveChannel  GeneratorConfigActiveChannel;
+DLL_GeneratorConfigOutputStatus  GeneratorConfigOutputStatus;
+DLL_GeneratorConfigSignal  GeneratorConfigSignal;
+DLL_GeneratorClose  GeneratorClose;
+DLL_set_Generator_Debugflag  set_Generator_Debugflag;
+//////////////////////////////////////////////////////////////////////脉冲信号发生器 End of AutoCodes(16:17:39 25-01-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——功率计
+typedef int (*DLL_PowermeterInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemote,char *pErrMsg);//功率计初始化
+typedef int (*DLL_PowermeterReset)(ViSession nHandle,char *pErrMsg);//复位功率计
+typedef int (*DLL_PowermeterConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_PowermeterConfigChannel)(ViSession nHandle,int nOnoff,char* pErrMsg);//多端口仪表设置通道状态
+typedef int (*DLL_PowermeterConfigMeasUnit)(ViSession nHandle,int nMeasUnit,char* pErrMsg);//功率计设置测量单位:0 - dBm,1 - Watts
+typedef int (*DLL_PowermeterConfigAveragingGene)(ViSession nHandle, int nAveraging,char* pErrMsg);//功率计设置平均因子
+typedef int (*DLL_PowermeterConfigAverageMethod)(ViSession nHandle, int nMethodValue,char* pErrMsg);//功率计设置平均模式
+typedef int (*DLL_PowermeterConfigFreqGene)(ViSession nHandle, double dFreq,char* pErrMsg);//功率计设置频率因子 单位：Hz
+typedef int (*DLL_PowermeterConfigCalSource)(ViSession nHandle,int nOnoff,char* pErrMsg);//功率计设置校准源状态
+typedef int (*DLL_PowermeterConfigPeakSensor)(ViSession nHandle,int nTriggeringMode,double dTrigLevel,double dTrigDelay,char *pErrMsg);//设置峰值探头触发模式配置
+typedef int (*DLL_PowermeterPerformSensorCal)(ViSession nHandle,char* pErrMsg);//功率计进行探头校准
+typedef int (*DLL_PowermeterPerformSensorZero)(ViSession nHandle,char* pErrMsg);//功率计进行探头校零
+typedef int (*DLL_PowermeterQueryMeasValue)(ViSession nHandle, double* pdValue,char* pErrMsg);//功率计测量与数据采集
+typedef int (*DLL_PowermeterClose)(ViSession nHandle, char *pErrMsg);//功率计关闭
+typedef int (*DLL_set_Powermeter_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_PowermeterInit  PowermeterInit;
+DLL_PowermeterReset  PowermeterReset;
+DLL_PowermeterConfigActiveChannel  PowermeterConfigActiveChannel;
+DLL_PowermeterConfigChannel  PowermeterConfigChannel;
+DLL_PowermeterConfigMeasUnit  PowermeterConfigMeasUnit;
+DLL_PowermeterConfigAveragingGene  PowermeterConfigAveragingGene;
+DLL_PowermeterConfigAverageMethod  PowermeterConfigAverageMethod;
+DLL_PowermeterConfigFreqGene  PowermeterConfigFreqGene;
+DLL_PowermeterConfigCalSource  PowermeterConfigCalSource;
+DLL_PowermeterConfigPeakSensor  PowermeterConfigPeakSensor;
+DLL_PowermeterPerformSensorCal  PowermeterPerformSensorCal;
+DLL_PowermeterPerformSensorZero  PowermeterPerformSensorZero;
+DLL_PowermeterQueryMeasValue  PowermeterQueryMeasValue;
+DLL_PowermeterClose  PowermeterClose;
+DLL_set_Powermeter_Debugflag  set_Powermeter_Debugflag;
+//////////////////////////////////////////////////////////////////////功率计 End of AutoCodes(14:47:06 30-06-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——频谱分析仪
+typedef int (*DLL_SpectrumInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//频谱分析仪初始化
+typedef int (*DLL_SpectrumReset)(ViSession nHandle,char *pErrMsg);//复位频谱分析仪
+typedef int (*DLL_SpectrumConfigStartFreq)(ViSession nHandle,double dFreq, char *pErrMsg);//频谱分析仪起始频率设置
+typedef int (*DLL_SpectrumConfigStopFreq)(ViSession nHandle,double dFreq,char *pErrMsg);//频谱分析仪终止频率设置
+typedef int (*DLL_SpectrumConfigCenterFreq)(ViSession nHandle,double dFreq, char *pErrMsg);//频谱分析仪中心频率设置
+typedef int (*DLL_SpectrumConfigSpanFreq)(ViSession nHandle,double dFreq,char *pErrMsg);//频谱分析仪扫宽设置
+typedef int (*DLL_SpectrumConfigRefLevelAmplitScale)(ViSession nHandle,double dRefValue,int nAmplitScale,char *pErrMsg);//设置频谱分析仪参考电平与幅度比例
+typedef int (*DLL_SpectrumConfigSweepMode)(ViSession nHandle,int nSingOrConti, char *pErrMsg);//频谱分析仪扫描模式:0,Continuous;1,Single
+typedef int (*DLL_SpectrumConfigResolutionBandwidth)(ViSession nHandle,int nAutoOrNot,double dValue, char *pErrMsg);//频谱分析仪分辨带宽
+typedef int (*DLL_SpectrumConfigVideoBandwidth)(ViSession nHandle,int nAutoOrNot,double dValue, char *pErrMsg);//频谱分析仪视频带宽
+typedef int (*DLL_SpectrumConfigDetectionMode)(ViSession nHandle,int nType,char *pErrMsg);//频谱分析仪检波方式:0 - Negative;1 - Normal;2 - Positive;3 - Sample
+typedef int (*DLL_SpectrumPlaceNormalMarker)(ViSession nHandle,int nMarkIndex,double dFreqValue,char *pErrMsg);//放置频谱分析仪普通光标到特定频率处
+typedef int (*DLL_SpectrumPlaceHighestPeakMarker)(ViSession nHandle,int nMarkIndex,char *pErrMsg);//频谱分析仪放置峰值光标
+typedef int (*DLL_SpectrumPlaceNextHighestPeakMarker)(ViSession nHandle,int nMarkIndex,char *pErrMsg);//频谱分析仪放置下一个峰值光标
+typedef int (*DLL_SpectrumPlaceNextRightHighestPeak)(ViSession nHandle,int nMarkIndex,char *pErrMsg);//频谱分析仪放置右峰值光标
+typedef int (*DLL_SpectrumPlaceNextLeftHighestPeak)(ViSession nHandle,int nMarkIndex,char *pErrMsg);//设置频谱分析仪左峰值光标
+typedef int (*DLL_SpectrumPerformTrace)(ViSession nHandle,int nTraceNum,int nType,char *pErrMsg);//频谱分析仪轨迹模式设置，0 - Clear Write Trace；1 - Max Hold Trace
+typedef int (*DLL_SpectrumPerformSweep)(ViSession nHandle,char *pErrMsg);//频谱分析仪执行扫描
+typedef int (*DLL_SpectrumQueryMarkerAmplitValue)(ViSession nHandle,int nMarkIndex,double* pdValue,char *pErrMsg);//查询频谱分析仪光标幅度值
+typedef int (*DLL_SpectrumQueryMarkerFreqValue)(ViSession nHandle,int nMarkIndex,double* pdValue,char *pErrMsg);//查询频谱分析仪光标频率值
+typedef int (*DLL_SpectrumQueryMarkerBandwidth)(ViSession nHandle,int nPowerLevel,double* pdValue,char *pErrMsg);//查询频谱分析仪光标带宽值
+typedef int (*DLL_SpectrumQueryTraceValue)(ViSession nHandle,int nTraceNum,double* pdXArray,double* pdYArray,int nMaxPoints,int* pnArrayCount,char *pErrMsg);//查询频谱分析仪轨迹数据
+typedef int (*DLL_SpectrumQuerySweepTimeValue)(ViSession nHandle,double* pdValue,char *pErrMsg);//查询频谱分析仪
+typedef int (*DLL_SpectrumQuerySweepTime)(ViSession nHandle,double* pdValue,char *pErrMsg);
+typedef int (*DLL_SpectrumQuerySetDateValue)(ViSession nHandle,double* pdRefPowerValue,double* pdLogPowerValue,double* pFreqStart,double* pFreqStop,double* pRBW,double* pVBW,char *pErrMsg);//查询频谱分析仪
+typedef int (*DLL_SpectrumClose)(ViSession nHandle,char *pErrMsg);//关闭频谱分析仪
+typedef int (*DLL_set_Spectrum_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+typedef int (*DLL_SpectrumSetMeasMode)(ViSession nHandle,int nMode,char *pErrMsg);//设置频谱分析仪测试模式：0：频谱仪 1：噪声仪                                                                         
+typedef int (*DLL_SpectrumSetMeasSAMode)(ViSession nHandle,int nMode,char *pErrMsg);//设置频谱分析仪测试模式：0：频谱仪 1：噪声仪                                                                         
+typedef int (*DLL_SpectrumConfigNoiseFigureTraceType)(ViSession nHandle,int nTraceType, char *pErrMsg);//0:噪声系数                                                                                     
+typedef int (*DLL_SpectrumConfigNoiseFigureSweepFreq)(ViSession nHandle,double dStartFreq,double dStoptFreq,int nSweepPointNum, char *pErrMsg);//设置扫描频率  单位Hz                                   
+typedef int (*DLL_SpectrumQueryNoiseFigureTraceValue)(ViSession nHandle,double* pdArray,int nArrayCount,char *pErrMsg);//查询噪声系数轨迹数据 包括：启动测试，等待测试结束，得到数据三个步骤            
+typedef int (*DLL_SpectrumSetCalAutoState)(ViSession nHandle,int state,char *pErrMsg);//设置自动校准状态，，0关闭，1.打开，  2 ：部分，不完全   
+typedef int (*DLL_SpectrumQueryNoiseFigureGainTraceValue)(ViSession nHandle,double* pdArray,int nArrayCount,char *pErrMsg);//查询噪声系数轨迹数据 包括：启动测试，等待测试结束，得到数据三个步骤
+typedef int (*DLL_SpectrumQueryNoiseFigureConfig)(ViSession nHandle,double *dStartFreq,double *dStoptFreq,int *nSweepPointNum,char *pErrMsg);//设置自动校准状态，，0关闭，1.打开，  2 ：部分，不完全
+typedef int (*DLL_SpectrumQueryNoiseLoadSyscal)(ViSession nHandle,int nRegisterValue,char *pErrMsg);//设置自动校准状态，，0关闭，1.打开，  2 ：部分，不完全
+typedef int (*DLL_SpectrumConfigureLogPlotMeasurement)(ViSession nHandle,int nMode,char *pErrMsg);//设置频谱分析仪测试模式：0：平均  1：单次                                                                                                                                                                           
+typedef int (*DLL_SpectrumConfigPhaseNoiseCarrierFrequency)(ViSession nHandle,double dCarrierFreq,int autoSpan,double pSweepSpan, char *pErrMsg);//设置频谱分析仪载波频率                                                                                                                                                                              
+typedef int (*DLL_SpectrumConfigPhaseNoiseSweepOffFrequency)(ViSession nHandle,double dStartFreq,double dStoptFreq,int nSweepPointNum, char *pErrMsg);//设置扫描频率  单位Hz                                                                                                                                           
+typedef int (*DLL_SpectrumQueryPhaseNoiseTraceValue)(ViSession nHandle,double* pdFreqArry,double* pdWaveTrace1,double* pdWaveTrace2,int *nWaveTracePointNum,double* pdFreqoffArry,double* pdOffTrace1,double* pdOffTrace2,int nOffTracePointNum,char *pErrMsg);//查询两个轨迹波形，及OFF轨迹包括：启动测试，等待测试结束，得到数据三个步骤                       
+typedef int (*DLL_SpectrumSetTrigModeAndDelayTime)(ViSession nHandle,int nTrigMode,double dDelayTime,double dTimeLength,char *pErrMsg);
+typedef int (*DLL_SpectrumQureyTOI)(ViSession nHandle,double *dLeftValue,double *dRightValue,char *pErrMsg);
+typedef int (*DLL_SpectrumQueryAttenValue)(ViSession nHandle,double *dAttenValue,char *pErrMsg);
+
+DLL_SpectrumInit   SpectrumInit;
+DLL_SpectrumReset  SpectrumReset;
+DLL_SpectrumConfigStartFreq  SpectrumConfigStartFreq;
+DLL_SpectrumConfigStopFreq  SpectrumConfigStopFreq;
+DLL_SpectrumConfigCenterFreq  SpectrumConfigCenterFreq;
+DLL_SpectrumConfigSpanFreq  SpectrumConfigSpanFreq;
+DLL_SpectrumConfigRefLevelAmplitScale  SpectrumConfigRefLevelAmplitScale;
+DLL_SpectrumConfigSweepMode  SpectrumConfigSweepMode;
+DLL_SpectrumConfigResolutionBandwidth  SpectrumConfigResolutionBandwidth;
+DLL_SpectrumConfigVideoBandwidth  SpectrumConfigVideoBandwidth;
+DLL_SpectrumConfigDetectionMode  SpectrumConfigDetectionMode;
+DLL_SpectrumPlaceNormalMarker  SpectrumPlaceNormalMarker;
+DLL_SpectrumPlaceHighestPeakMarker  SpectrumPlaceHighestPeakMarker;
+DLL_SpectrumPlaceNextHighestPeakMarker  SpectrumPlaceNextHighestPeakMarker;
+DLL_SpectrumPlaceNextRightHighestPeak  SpectrumPlaceNextRightHighestPeak;
+DLL_SpectrumPlaceNextLeftHighestPeak  SpectrumPlaceNextLeftHighestPeak;
+DLL_SpectrumPerformTrace  SpectrumPerformTrace;
+DLL_SpectrumPerformSweep  SpectrumPerformSweep;
+DLL_SpectrumQueryMarkerAmplitValue  SpectrumQueryMarkerAmplitValue;
+DLL_SpectrumQueryMarkerFreqValue  SpectrumQueryMarkerFreqValue;
+DLL_SpectrumQueryMarkerBandwidth  SpectrumQueryMarkerBandwidth;
+DLL_SpectrumQueryTraceValue  SpectrumQueryTraceValue;
+DLL_SpectrumQuerySweepTimeValue  SpectrumQuerySweepTimeValue; 
+DLL_SpectrumQuerySweepTime  SpectrumQuerySweepTime; 
+DLL_SpectrumQuerySetDateValue  SpectrumQuerySetDateValue;
+DLL_SpectrumClose  SpectrumClose;
+DLL_set_Spectrum_Debugflag  set_Spectrum_Debugflag;
+DLL_SpectrumSetMeasMode					 SpectrumSetMeasMode;    
+DLL_SpectrumSetMeasSAMode					 SpectrumSetMeasSAMode;
+DLL_SpectrumConfigNoiseFigureTraceType   SpectrumConfigNoiseFigureTraceType;
+DLL_SpectrumConfigNoiseFigureSweepFreq   SpectrumConfigNoiseFigureSweepFreq;
+DLL_SpectrumQueryNoiseFigureTraceValue   SpectrumQueryNoiseFigureTraceValue;
+DLL_SpectrumSetCalAutoState   SpectrumSetCalAutoState;
+DLL_SpectrumConfigureLogPlotMeasurement      SpectrumConfigureLogPlotMeasurement;
+DLL_SpectrumConfigPhaseNoiseCarrierFrequency SpectrumConfigPhaseNoiseCarrierFrequency;
+DLL_SpectrumConfigPhaseNoiseSweepOffFrequency SpectrumConfigPhaseNoiseSweepOffFrequency;
+DLL_SpectrumQueryPhaseNoiseTraceValue        SpectrumQueryPhaseNoiseTraceValue;
+DLL_SpectrumQueryNoiseFigureConfig      SpectrumQueryNoiseFigureConfig;
+DLL_SpectrumQueryNoiseLoadSyscal SpectrumQueryNoiseLoadSyscal;
+DLL_SpectrumSetTrigModeAndDelayTime SpectrumSetTrigModeAndDelayTime;
+DLL_SpectrumQureyTOI SpectrumQureyTOI; 
+DLL_SpectrumQueryAttenValue SpectrumQueryAttenValue;
+
+DLL_SpectrumQueryNoiseFigureGainTraceValue SpectrumQueryNoiseFigureGainTraceValue;
+//////////////////////////////////////////////////////////////////////频谱分析仪 End of AutoCodes(09:31:44 12-07-2005)
+
+//////////////////////////////////////////////////////////////////////信号源1 Begin of AutoCodes(15:35:07 26-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——信号源
+typedef int (*DLL_RFSource1Init)(ViRsrc resourceName,ViSession* pnHandle,int nRemoteType,char* errMsg);//信号源初始化
+typedef int (*DLL_RFSource1Reset)(ViSession nHandle,char* errMsg);//信号源复位
+typedef int (*DLL_RFSource1Close)(ViSession nHandle,char *errMsg);//信号源关闭
+typedef int (*DLL_RFSource1ConfigFixedFreq)(ViSession nHandle,double dFreqValue,char *errMsg);//信号源设置点频频率，单位：Hz
+typedef int (*DLL_RFSource1ConfigPowerLevel)(ViSession nHandle,double dPowerValue,char *errMsg);//信号源源功率设置，单位：dBm
+typedef int (*DLL_RFSourceConfigAnalogSweep)(ViSession nHandle,double dBeginFreq,double dEndFreq,double dSweepTime,char *errMsg);//模拟扫描设置：起始频率、终止频率、扫描时间，频率单位：Hz，时间单位：秒 
+typedef int (*DLL_RFSource1ConfigRFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//信号源输出开关状态
+typedef int (*DLL_RFSource1ConfigOutputModulationStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调制输出开关状态
+typedef int (*DLL_RFSource1ConfigFMStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调频开关状态
+typedef int (*DLL_RFSource1ConfigFMSource)(ViSession nHandle,int nInternalorExternal,char* errMsg);//射频源调频源选择
+typedef int (*DLL_RFSource1ConfigFMDeviation)(ViSession nHandle,double dFMFreqDeviation,char* errMsg);//射频源调频频偏，单位：Hz
+typedef int (*DLL_RFSource1ConfigFMInternalFrequency)(ViSession nHandle,double dFMFrequency,char* errMsg);//射频源调频调制率，单位：Hz
+typedef int (*DLL_RFSource1ConfigAudioStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源音频输出开关状态
+typedef int (*DLL_RFSource1ConfigAudioFrequency)(ViSession nHandle,double dAudioFrequency,char* errMsg);//射频源音频输出频率，单位：Hz
+typedef int (*DLL_RFSource1ConfigAudioAmplitude)(ViSession nHandle,double dAudioAmplitude,char* errMsg);//射频源音频输出幅度，单位：Vp
+typedef int (*DLL_RFSource1ConfigLFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源低频输出开关状态
+typedef int (*DLL_RFSource1ConfigLFOutputFrequency)(ViSession nHandle,double dLFFrequency,char* errMsg);//射频源低频输出频率，单位：Hz
+typedef int (*DLL_RFSource1ConfigLFOutputAmplitude)(ViSession nHandle,double dLFAmplitude,char* errMsg);//射频源低频输出幅度，单位：dBm
+typedef int (*DLL_RFSource1ConfigPulsStatus)(ViSession nHandle,int nOnoff,char* errMsg);//脉冲开关
+typedef int (*DLL_RFSource1ConfigPulsPeriod)(ViSession nHandle,double dPulsePeriod, char* errMsg);//脉冲周期
+typedef int (*DLL_RFSource1ConfigPulsWidth)(ViSession nHandle,double dPulseWidth, char* errMsg);//脉冲宽度
+typedef int (*DLL_RFSourceConfigPulseMSourceType)(ViSession nHandle,int nSourceType,char* pErrMsg);//设置脉冲调制的调制源20080403 
+typedef int (*DLL_RFSource1ConfigActiveChannel)(ViSession nHandle,int nChannel,char* errMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_RFSource1ConfigAnalogSweep)(ViSession nHandle,double dBeginFreq,double dEndFreq,double dSweepTime,char *errMsg);//模拟扫描设置：起始频率、终止频率、扫描时间，频率单位：Hz，时间单位：秒
+typedef int (*DLL_RFSource1ConfigSweepMode)(ViSession nHandle,int nSingleOrConti,char *errMsg);//设置扫描模式：连续或单次
+typedef int (*DLL_RFSourceConfigSweepType)(ViSession nHandle,int nType,char *pErrMsg);//设置扫描类型20080403
+typedef int (*DLL_RFSource1PerformSweep)(ViSession nHandle,int nOnoff,char *errMsg);//执行或停止扫描处理
+typedef int (*DLL_RFSource1PerformSweepTime)(ViSession nHandle,int nOnoff,char *errMsg);//扫描时间自动计算开关
+typedef int (*DLL_SourceConfigSweepInfo)(ViSession nHandle,double dStartFreq,double dStopFreq,int nSweepPoints,double dDewllTime,char *pErrMsg);//设置扫描类型
+typedef int (*DLL_set_RFSource1_Debugflag)(int nDebugFlag,void *debugfuc);//设置是否输出调试信息
+typedef int (*DLL_SourceSetTonSource)(ViSession nHandle,double dFreq,char *errMsg);
+typedef int (*DLL_SourceSetTonSourceOnOff)(ViSession nHandle,int nOnOff,char *errMsg);
+
+DLL_RFSource1Init  RFSource1Init;
+DLL_RFSource1Reset  RFSource1Reset;
+DLL_RFSource1Close  RFSource1Close;
+DLL_RFSource1ConfigFixedFreq  RFSource1ConfigFixedFreq;
+DLL_RFSource1ConfigPowerLevel  RFSource1ConfigPowerLevel;
+DLL_RFSourceConfigAnalogSweep  RFSourceConfigAnalogSweep;  
+DLL_RFSource1ConfigRFOutputStatus  RFSource1ConfigRFOutputStatus;
+DLL_RFSource1ConfigOutputModulationStatus  RFSource1ConfigOutputModulationStatus;
+DLL_RFSource1ConfigFMStatus  RFSource1ConfigFMStatus;
+DLL_RFSource1ConfigFMSource  RFSource1ConfigFMSource;
+DLL_RFSource1ConfigFMDeviation  RFSource1ConfigFMDeviation;
+DLL_RFSource1ConfigFMInternalFrequency  RFSource1ConfigFMInternalFrequency;
+DLL_RFSource1ConfigAudioStatus  RFSource1ConfigAudioStatus;
+DLL_RFSource1ConfigAudioFrequency  RFSource1ConfigAudioFrequency;
+DLL_RFSource1ConfigAudioAmplitude  RFSource1ConfigAudioAmplitude;
+DLL_RFSource1ConfigLFOutputStatus  RFSource1ConfigLFOutputStatus;
+DLL_RFSource1ConfigLFOutputFrequency  RFSource1ConfigLFOutputFrequency;
+DLL_RFSource1ConfigLFOutputAmplitude  RFSource1ConfigLFOutputAmplitude;
+DLL_RFSource1ConfigPulsStatus  RFSource1ConfigPulsStatus;
+DLL_RFSource1ConfigPulsPeriod  RFSource1ConfigPulsPeriod;
+DLL_RFSource1ConfigPulsWidth  RFSource1ConfigPulsWidth;
+DLL_RFSourceConfigPulseMSourceType  RFSourceConfigPulseMSourceType;//20080403
+DLL_RFSource1ConfigActiveChannel  RFSource1ConfigActiveChannel;
+DLL_RFSource1ConfigAnalogSweep  RFSource1ConfigAnalogSweep;
+DLL_RFSource1ConfigSweepMode  RFSource1ConfigSweepMode;
+DLL_RFSourceConfigSweepType  RFSourceConfigSweepType;//20080403
+DLL_RFSource1PerformSweep  RFSource1PerformSweep;
+DLL_RFSource1PerformSweepTime  RFSource1PerformSweepTime;
+DLL_SourceConfigSweepInfo  SourceConfigSweepInfo; 
+DLL_SourceSetTonSource  SourceSetTonSource; 
+DLL_SourceSetTonSourceOnOff  SourceSetTonSourceOnOff; 
+DLL_set_RFSource1_Debugflag  set_RFSource1_Debugflag;
+//////////////////////////////////////////////////////////////////////信号源1 End of AutoCodes(15:35:07 26-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——信号源
+typedef int (*DLL_RFSource2Init)(ViRsrc resourceName,ViSession* pnHandle,char* errMsg);//信号源初始化
+typedef int (*DLL_RFSource2Reset)(ViSession nHandle,char* errMsg);//信号源复位
+typedef int (*DLL_RFSource2Close)(ViSession nHandle,char *errMsg);//信号源关闭
+typedef int (*DLL_RFSource2ConfigFixedFreq)(ViSession nHandle,double dFreqValue,char *errMsg);//信号源设置点频频率，单位：Hz
+typedef int (*DLL_RFSource2ConfigPowerLevel)(ViSession nHandle,double dPowerValue,char *errMsg);//信号源源功率设置，单位：dBm
+typedef int (*DLL_RFSource2ConfigRFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//信号源输出开关状态
+typedef int (*DLL_RFSource2ConfigOutputModulationStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调制输出开关状态
+typedef int (*DLL_RFSource2ConfigFMStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调频开关状态
+typedef int (*DLL_RFSource2ConfigFMSource)(ViSession nHandle,int nInternalorExternal,char* errMsg);//射频源调频源选择
+typedef int (*DLL_RFSource2ConfigFMDeviation)(ViSession nHandle,double dFMFreqDeviation,char* errMsg);//射频源调频频偏，单位：Hz
+typedef int (*DLL_RFSource2ConfigFMInternalFrequency)(ViSession nHandle,double dFMFrequency,char* errMsg);//射频源调频调制率，单位：Hz
+typedef int (*DLL_RFSource2ConfigAudioStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源音频输出开关状态
+typedef int (*DLL_RFSource2ConfigAudioFrequency)(ViSession nHandle,double dAudioFrequency,char* errMsg);//射频源音频输出频率，单位：Hz
+typedef int (*DLL_RFSource2ConfigAudioAmplitude)(ViSession nHandle,double dAudioAmplitude,char* errMsg);//射频源音频输出幅度，单位：Vp
+typedef int (*DLL_RFSource2ConfigLFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源低频输出开关状态
+typedef int (*DLL_RFSource2ConfigLFOutputFrequency)(ViSession nHandle,double dLFFrequency,char* errMsg);//射频源低频输出频率，单位：Hz
+typedef int (*DLL_RFSource2ConfigLFOutputAmplitude)(ViSession nHandle,double dLFAmplitude,char* errMsg);//射频源低频输出幅度，单位：dBm
+typedef int (*DLL_RFSource2ConfigPulsStatus)(ViSession nHandle,int nOnoff,char* errMsg);//脉冲开关
+typedef int (*DLL_RFSource2ConfigPulsPeriod)(ViSession nHandle,double dPulsePeriod, char* errMsg);//脉冲周期
+typedef int (*DLL_RFSource2ConfigPulsWidth)(ViSession nHandle,double dPulseWidth, char* errMsg);//脉冲宽度
+typedef int (*DLL_RFSource2ConfigActiveChannel)(ViSession nHandle,int nChannel,char* errMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_RFSource2ConfigAnalogSweep)(ViSession nHandle,double dBeginFreq,double dEndFreq,double dSweepTime,char *errMsg);//模拟扫描设置：起始频率、终止频率、扫描时间，频率单位：Hz，时间单位：秒
+typedef int (*DLL_RFSource2ConfigSweepMode)(ViSession nHandle,int nSingleOrConti,char *errMsg);//设置扫描模式：连续或单次
+typedef int (*DLL_RFSource2PerformSweep)(ViSession nHandle,int nOnoff,char *errMsg);//执行或停止扫描处理
+typedef int (*DLL_RFSource2PerformSweepTime)(ViSession nHandle,int nOnoff,char *errMsg);//扫描时间自动计算开关
+typedef int (*DLL_set_RFSource2_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_RFSource2Init  RFSource2Init;
+DLL_RFSource2Reset  RFSource2Reset;
+DLL_RFSource2Close  RFSource2Close;
+DLL_RFSource2ConfigFixedFreq  RFSource2ConfigFixedFreq;
+DLL_RFSource2ConfigPowerLevel  RFSource2ConfigPowerLevel;
+DLL_RFSource2ConfigRFOutputStatus  RFSource2ConfigRFOutputStatus;
+DLL_RFSource2ConfigOutputModulationStatus  RFSource2ConfigOutputModulationStatus;
+DLL_RFSource2ConfigFMStatus  RFSource2ConfigFMStatus;
+DLL_RFSource2ConfigFMSource  RFSource2ConfigFMSource;
+DLL_RFSource2ConfigFMDeviation  RFSource2ConfigFMDeviation;
+DLL_RFSource2ConfigFMInternalFrequency  RFSource2ConfigFMInternalFrequency;
+DLL_RFSource2ConfigAudioStatus  RFSource2ConfigAudioStatus;
+DLL_RFSource2ConfigAudioFrequency  RFSource2ConfigAudioFrequency;
+DLL_RFSource2ConfigAudioAmplitude  RFSource2ConfigAudioAmplitude;
+DLL_RFSource2ConfigLFOutputStatus  RFSource2ConfigLFOutputStatus;
+DLL_RFSource2ConfigLFOutputFrequency  RFSource2ConfigLFOutputFrequency;
+DLL_RFSource2ConfigLFOutputAmplitude  RFSource2ConfigLFOutputAmplitude;
+DLL_RFSource2ConfigPulsStatus  RFSource2ConfigPulsStatus;
+DLL_RFSource2ConfigPulsPeriod  RFSource2ConfigPulsPeriod;
+DLL_RFSource2ConfigPulsWidth  RFSource2ConfigPulsWidth;
+DLL_RFSource2ConfigActiveChannel  RFSource2ConfigActiveChannel;
+DLL_RFSource2ConfigAnalogSweep  RFSource2ConfigAnalogSweep;
+DLL_RFSource2ConfigSweepMode  RFSource2ConfigSweepMode;
+DLL_RFSource2PerformSweep  RFSource2PerformSweep;
+DLL_RFSource2PerformSweepTime  RFSource2PerformSweepTime;
+DLL_set_RFSource2_Debugflag  set_RFSource2_Debugflag;
+//////////////////////////////////////////////////////////////////////信号源2 End of AutoCodes(15:35:07 26-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——信号源
+typedef int (*DLL_RFSource3Init)(ViRsrc resourceName,ViSession* pnHandle,char* errMsg);//信号源初始化
+typedef int (*DLL_RFSource3Reset)(ViSession nHandle,char* errMsg);//信号源复位
+typedef int (*DLL_RFSource3Close)(ViSession nHandle,char *errMsg);//信号源关闭
+typedef int (*DLL_RFSource3ConfigFixedFreq)(ViSession nHandle,double dFreqValue,char *errMsg);//信号源设置点频频率，单位：Hz
+typedef int (*DLL_RFSource3ConfigPowerLevel)(ViSession nHandle,double dPowerValue,char *errMsg);//信号源源功率设置，单位：dBm
+typedef int (*DLL_RFSource3ConfigRFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//信号源输出开关状态
+typedef int (*DLL_RFSource3ConfigOutputModulationStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调制输出开关状态
+typedef int (*DLL_RFSource3ConfigFMStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源调频开关状态
+typedef int (*DLL_RFSource3ConfigFMSource)(ViSession nHandle,int nInternalorExternal,char* errMsg);//射频源调频源选择
+typedef int (*DLL_RFSource3ConfigFMDeviation)(ViSession nHandle,double dFMFreqDeviation,char* errMsg);//射频源调频频偏，单位：Hz
+typedef int (*DLL_RFSource3ConfigFMInternalFrequency)(ViSession nHandle,double dFMFrequency,char* errMsg);//射频源调频调制率，单位：Hz
+typedef int (*DLL_RFSource3ConfigAudioStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源音频输出开关状态
+typedef int (*DLL_RFSource3ConfigAudioFrequency)(ViSession nHandle,double dAudioFrequency,char* errMsg);//射频源音频输出频率，单位：Hz
+typedef int (*DLL_RFSource3ConfigAudioAmplitude)(ViSession nHandle,double dAudioAmplitude,char* errMsg);//射频源音频输出幅度，单位：Vp
+typedef int (*DLL_RFSource3ConfigLFOutputStatus)(ViSession nHandle,int nOnoff,char* errMsg);//射频源低频输出开关状态
+typedef int (*DLL_RFSource3ConfigLFOutputFrequency)(ViSession nHandle,double dLFFrequency,char* errMsg);//射频源低频输出频率，单位：Hz
+typedef int (*DLL_RFSource3ConfigLFOutputAmplitude)(ViSession nHandle,double dLFAmplitude,char* errMsg);//射频源低频输出幅度，单位：dBm
+typedef int (*DLL_RFSource3ConfigPulsStatus)(ViSession nHandle,int nOnoff,char* errMsg);//脉冲开关
+typedef int (*DLL_RFSource3ConfigPulsPeriod)(ViSession nHandle,double dPulsePeriod, char* errMsg);//脉冲周期
+typedef int (*DLL_RFSource3ConfigPulsWidth)(ViSession nHandle,double dPulseWidth, char* errMsg);//脉冲宽度
+typedef int (*DLL_RFSource3ConfigActiveChannel)(ViSession nHandle,int nChannel,char* errMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_RFSource3ConfigAnalogSweep)(ViSession nHandle,double dBeginFreq,double dEndFreq,double dSweepTime,char *errMsg);//模拟扫描设置：起始频率、终止频率、扫描时间，频率单位：Hz，时间单位：秒
+typedef int (*DLL_RFSource3ConfigSweepMode)(ViSession nHandle,int nSingleOrConti,char *errMsg);//设置扫描模式：连续或单次
+typedef int (*DLL_RFSource3PerformSweep)(ViSession nHandle,int nOnoff,char *errMsg);//执行或停止扫描处理
+typedef int (*DLL_RFSource3PerformSweepTime)(ViSession nHandle,int nOnoff,char *errMsg);//扫描时间自动计算开关
+typedef int (*DLL_set_RFSource3_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_RFSource3Init  RFSource3Init;
+DLL_RFSource3Reset  RFSource3Reset;
+DLL_RFSource3Close  RFSource3Close;
+DLL_RFSource3ConfigFixedFreq  RFSource3ConfigFixedFreq;
+DLL_RFSource3ConfigPowerLevel  RFSource3ConfigPowerLevel;
+DLL_RFSource3ConfigRFOutputStatus  RFSource3ConfigRFOutputStatus;
+DLL_RFSource3ConfigOutputModulationStatus  RFSource3ConfigOutputModulationStatus;
+DLL_RFSource3ConfigFMStatus  RFSource3ConfigFMStatus;
+DLL_RFSource3ConfigFMSource  RFSource3ConfigFMSource;
+DLL_RFSource3ConfigFMDeviation  RFSource3ConfigFMDeviation;
+DLL_RFSource3ConfigFMInternalFrequency  RFSource3ConfigFMInternalFrequency;
+DLL_RFSource3ConfigAudioStatus  RFSource3ConfigAudioStatus;
+DLL_RFSource3ConfigAudioFrequency  RFSource3ConfigAudioFrequency;
+DLL_RFSource3ConfigAudioAmplitude  RFSource3ConfigAudioAmplitude;
+DLL_RFSource3ConfigLFOutputStatus  RFSource3ConfigLFOutputStatus;
+DLL_RFSource3ConfigLFOutputFrequency  RFSource3ConfigLFOutputFrequency;
+DLL_RFSource3ConfigLFOutputAmplitude  RFSource3ConfigLFOutputAmplitude;
+DLL_RFSource3ConfigPulsStatus  RFSource3ConfigPulsStatus;
+DLL_RFSource3ConfigPulsPeriod  RFSource3ConfigPulsPeriod;
+DLL_RFSource3ConfigPulsWidth  RFSource3ConfigPulsWidth;
+DLL_RFSource3ConfigActiveChannel  RFSource3ConfigActiveChannel;
+DLL_RFSource3ConfigAnalogSweep  RFSource3ConfigAnalogSweep;
+DLL_RFSource3ConfigSweepMode  RFSource3ConfigSweepMode;
+DLL_RFSource3PerformSweep  RFSource3PerformSweep;
+DLL_RFSource3PerformSweepTime  RFSource3PerformSweepTime;
+DLL_set_RFSource3_Debugflag  set_RFSource3_Debugflag;
+//////////////////////////////////////////////////////////////////////信号源3 End of AutoCodes(15:35:07 26-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——数字示波器
+typedef int (*DLL_OscillographInit)(char* RsrcName,ViSession* pnHandle,char *pErrMsg);//仪器设备初始化
+typedef int (*DLL_OscillographReset)(ViSession nHandle,char *pErrMsg);//复位仪器设备
+typedef int (*DLL_OscillographConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_OscillographConfigChannelStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//多端口仪表设置当前激活通道的开关状态
+typedef int (*DLL_OscillographConfigAutoSet)(ViSession nHandle,int nChannel,char *pErrMsg);//仪器设备进行自动设置
+typedef int (*DLL_OscillographConfigMeasureType)(ViSession nHandle,int nChannel,int nType,char *pErrMsg);//设置特定通道的测量类型  0:"FREQ",  1:"PWID",  2:"NWID",  3:"RIS",   4:"FALL",5:"VPP",   6:"PRES",  7:"OVER",  8:"DUTY",  9:"VRMS",10:"VMAX", 11:"VMIN", 12:"VTOP", 13:"VBAS", 14:"VAV"
+typedef int (*DLL_OscillographConfigVertical)(ViSession nHandle,int nChannel,double dVoltDiv,double dOffset,int nCoupleMode,int nProbScale,char *pErrMsg);//进行幅度灵敏度、垂直偏移、耦合方式和探头比例设置
+typedef int (*DLL_OscillographConfigHorizontal)(ViSession nHandle,int nMode,int nReference,int nVernier,double dTimeDiv,double dOffset,char *pErrMsg);//水平方式，时间参考，细调开关，进行时间灵敏度、时间偏移设置
+typedef int (*DLL_OscillographConfigTriggerClass)(ViSession nHandle,int nClass,char *pErrMsg);//设置触发种类：边沿或视频
+typedef int (*DLL_OscillographConfigEdgeTriggerSource)(ViSession nHandle,int nChannel,char *pErrMsg);//设置边沿触发的触发源
+typedef int (*DLL_OscillographConfigEdgeTriggerSlope)(ViSession nHandle,int nType,char *pErrMsg);//设置边沿触发斜率：上升或下降
+typedef int (*DLL_OscillographConfigEdgeTriggerMode)(ViSession nHandle,int nMode,char *pErrMsg);//设置边沿触发模式:自动、正常或单次
+typedef int (*DLL_OscillographConfigAcquireMode)(ViSession nHandle,int nMode,int nDivValue,char *pErrMsg);//设置采样模式：正常、平均、包络,如果是平均，需要设置平均次数
+typedef int (*DLL_OscillographConfigRunStopSingle)(ViSession nHandle,int nRunorStoporSingle,char *pErrMsg);//设置运行状态：运行(1)或者停止(0)或者单次(2)
+typedef int (*DLL_OscillographQueryValue)(ViSession nHandle,int nChannel,double *pdData,char *pErrMsg);//读取特定通道的测量结果
+typedef int (*DLL_OscillographClose)(ViSession nHandle,char *pErrMsg);//仪器关闭
+typedef int (*DLL_set_Oscillograph_Debugflag)(int flag,void* displayFunction);//设置是否输出调试信息
+typedef int (*DLL_OscillographConfigEdgeTriggerCouple)(ViSession nHandle,int nCouple,char *pErrMsg);//边沿触发耦合设置：直流或交流
+typedef int (*DLL_OscillographCalibrate)(ViSession nHandle,int nChannel,double *pdAmp,double *pdPeriod,char *pErrMsg);//通道校准:先提示连接,然后测量当前波形的幅度与周期并返回
+typedef int (*DLL_OscillographQueryListValue)(ViSession nHandle,int nChannel, int nPoints, char *pdListData, char *pErrMsg);//查找一屏显示数据add20070913
+
+DLL_OscillographInit  OscillographInit;
+DLL_OscillographReset  OscillographReset;
+DLL_OscillographConfigActiveChannel  OscillographConfigActiveChannel;
+DLL_OscillographConfigChannelStatus  OscillographConfigChannelStatus;
+DLL_OscillographConfigAutoSet  OscillographConfigAutoSet;
+DLL_OscillographConfigMeasureType  OscillographConfigMeasureType;
+DLL_OscillographConfigVertical  OscillographConfigVertical;
+DLL_OscillographConfigHorizontal  OscillographConfigHorizontal;
+DLL_OscillographConfigTriggerClass  OscillographConfigTriggerClass;
+DLL_OscillographConfigEdgeTriggerSource  OscillographConfigEdgeTriggerSource;
+DLL_OscillographConfigEdgeTriggerSlope  OscillographConfigEdgeTriggerSlope;
+DLL_OscillographConfigEdgeTriggerMode  OscillographConfigEdgeTriggerMode;
+DLL_OscillographConfigAcquireMode  OscillographConfigAcquireMode;
+DLL_OscillographConfigRunStopSingle  OscillographConfigRunStopSingle;
+DLL_OscillographQueryValue  OscillographQueryValue;
+DLL_OscillographClose  OscillographClose;
+DLL_set_Oscillograph_Debugflag  set_Oscillograph_Debugflag;
+DLL_OscillographConfigEdgeTriggerCouple  OscillographConfigEdgeTriggerCouple;
+DLL_OscillographCalibrate  OscillographCalibrate;
+DLL_OscillographQueryListValue  OscillographQueryListValue; 
+//////////////////////////////////////////////////////////////////////数字示波器 End of AutoCodes(10:40:59 31-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——频率计
+typedef int (*DLL_CymometerInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//仪器设备初始化
+typedef int (*DLL_CymometerReset)(ViSession nHandle,char *pErrMsg);//仪器设备复位
+typedef int (*DLL_CymometerConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_CymometerConfigAveraging)(ViSession nHandle,int nAveragingValue,int nAveragingOnoff,char *pErrMsg);//设置平均次数及开关状态
+typedef int (*DLL_CymometerConfigGateTime)(ViSession nHandle,int dGateTime,char *pErrMsg);//设置闸门时间
+typedef int (*DLL_CymometerConfigTimeBase)(ViSession nHandle,int nInternalorExternal,char *pErrMsg);//选择频率计时基：1，内部；0，外部 
+typedef int (*DLL_CymometerConfigResolution)(ViSession nHandle,int nValue,char *pErrMsg);//设置分辨率
+typedef int (*DLL_CymometerConfigChannelImpedance)(ViSession nHandle,int nValue,char *pErrMsg);//设置通道阻抗
+typedef int (*DLL_CymometerQueryFreqValue)(ViSession nHandle,double* pdMeasData,char *pErrMsg);//查询当前频率测量值
+typedef int (*DLL_CymometerClose)(ViSession nHandle,char *pErrMsg);//仪器设备关闭
+typedef int (*DLL_set_Cymometer_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_CymometerInit  CymometerInit;
+DLL_CymometerReset  CymometerReset;
+DLL_CymometerConfigActiveChannel  CymometerConfigActiveChannel;
+DLL_CymometerConfigAveraging  CymometerConfigAveraging;
+DLL_CymometerConfigGateTime  CymometerConfigGateTime;
+DLL_CymometerConfigTimeBase  CymometerConfigTimeBase;
+DLL_CymometerConfigResolution  CymometerConfigResolution;
+DLL_CymometerConfigChannelImpedance  CymometerConfigChannelImpedance;
+DLL_CymometerQueryFreqValue  CymometerQueryFreqValue;
+DLL_CymometerClose  CymometerClose;
+DLL_set_Cymometer_Debugflag  set_Cymometer_Debugflag;
+//////////////////////////////////////////////////////////////////////频率计 End of AutoCodes(14:44:18 24-05-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——数字万用表
+typedef int (*DLL_MultimeterInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//万用表初始化
+typedef int (*DLL_MultimeterReset)(ViSession nHandle, char *pErrMsg);//万用表复位
+typedef int (*DLL_MultimeterConfigMeasType)(ViSession nHandle,int nType,char* pErrMsg);//设置万用表的测量处理类型
+typedef int (*DLL_MultimeterQueryMeasValue)(ViSession nHandle,double *pdDaqValue,char* pErrMsg);//执行一次万用表的测量并返回结果值
+typedef int (*DLL_MultimeterClose)(ViSession nHandle,char* pErrMsg);//关闭仪器控制
+typedef int (*DLL_set_Multimeter_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_MultimeterInit  MultimeterInit;
+DLL_MultimeterReset  MultimeterReset;
+DLL_MultimeterConfigMeasType  MultimeterConfigMeasType;
+DLL_MultimeterQueryMeasValue  MultimeterQueryMeasValue;
+DLL_MultimeterClose  MultimeterClose;
+DLL_set_Multimeter_Debugflag  set_Multimeter_Debugflag;
+//////////////////////////////////////////////////////////////////////数字万用表 End of AutoCodes(08:08:33 13-07-2005)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——波形发生器
+typedef int (*DLL_WaveformInit)(ViRsrc resourceName,ViSession* pnHandle,char* pErrMsg);//波形发生器初始化
+typedef int (*DLL_WaveformReset)(ViSession nHandle,char* pErrMsg);//波形发生器状态复位
+typedef int (*DLL_WaveformConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_WaveformConfigOutputStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//波形发生器输出状态
+typedef int (*DLL_WaveformConfigApplySatus)(ViSession nHandle,double dFreq,double dAmplit,double dOffset,char* pErrMsg); //状态设置
+typedef int (*DLL_WaveformConfigWaveMode)(ViSession nHandle,int nOperatingMode, char* pErrMsg);//0 = 脉冲波形；1 = 正弦波；2 = 方波
+typedef int (*DLL_WaveformConfigPulse)(ViSession nHandle,double dPulseDelay,double dPulseWidth,double dPulseRise,double dPulsefall, char *pErrMsg);//波形发生器脉冲设置
+typedef int (*DLL_WaveformConfigSine)(ViSession nHandle,double dSinePhase,char* pErrEsg);//正弦波 
+typedef int (*DLL_WaveformConfigSquare)(ViSession nHandle,double dSquareDuty,char* pErrEsg);//方波
+typedef int (*DLL_WaveformConfigTrigger)(ViSession nHandle, int nTriggerType, double dPeriodLevel, char* pErrEsg);//触发类型
+typedef int (*DLL_WaveformConfigTriggerMode)(ViSession nHandle, int nTriggerMode,char* pErrEsg);//触发模式 0 = Cont；1 = Trig；2 = Gated；3 = Burst
+typedef int (*DLL_WaveformQueryActiveChannel)(ViSession nHandle,int* pnChannel,char* pErrMsg);
+typedef int (*DLL_WaveformClose)(ViSession nHandle,char *pErrMsg);//波形发生器关闭
+typedef int (*DLL_set_Waveform_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_WaveformInit  WaveformInit;
+DLL_WaveformReset  WaveformReset;
+DLL_WaveformConfigActiveChannel  WaveformConfigActiveChannel;
+DLL_WaveformConfigOutputStatus  WaveformConfigOutputStatus;
+DLL_WaveformConfigApplySatus  WaveformConfigApplySatus;
+DLL_WaveformConfigWaveMode  WaveformConfigWaveMode;
+DLL_WaveformConfigPulse  WaveformConfigPulse;
+DLL_WaveformConfigSine  WaveformConfigSine;
+DLL_WaveformConfigSquare  WaveformConfigSquare;
+DLL_WaveformConfigTrigger  WaveformConfigTrigger;
+DLL_WaveformConfigTriggerMode  WaveformConfigTriggerMode;
+DLL_WaveformQueryActiveChannel  WaveformQueryActiveChannel;
+DLL_WaveformClose  WaveformClose;
+DLL_set_Waveform_Debugflag  set_Waveform_Debugflag;
+//////////////////////////////////////////////////////////////////////波形发生器 End of AutoCodes(16:27:56 21-06-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——开关网络组合
+typedef int (*DLL_SwitchInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//开关网络组合初始化
+typedef int (*DLL_SwitchReset)(ViSession nHandle, char *pErrMsg);//复位开关网络组合
+typedef int (*DLL_SwitchConnect)(ViSession nHandle, int nInstrumentPort,int nDutPort, char *pErrMsg);//建立开关网络组合的特定连接
+typedef int (*DLL_SwitchDisconnect)(ViSession nHandle, int nInstrumentPort,int nDutPort, char *pErrMsg);//断开开关网络组合的特定连接
+typedef int (*DLL_SwitchConfigAttenuator)(ViSession nHandle, int nInstrPort,int nDutPort, int nAttenuatorValue,char *pErrMsg);//驱动开关网络组合的特定连接中衰减器状态数值
+typedef int (*DLL_SwitchClose)(ViSession nHandle, char *pErrMsg);//关闭开关网络组合程控句柄
+typedef int (*DLL_set_Switch_Debugflag)(int nDebugFlag, void *pDisplayFunction);//设置是否输出调试信息
+typedef void (*DLL_get_Version_infos)(char *pMsg);//获取测试驱动程序的版本信息
+
+DLL_SwitchInit  SwitchInit;
+DLL_SwitchReset  SwitchReset;
+DLL_SwitchConnect  SwitchConnect;
+DLL_SwitchDisconnect  SwitchDisconnect;
+DLL_SwitchConfigAttenuator  SwitchConfigAttenuator;
+DLL_SwitchClose  SwitchClose;
+DLL_set_Switch_Debugflag  set_Switch_Debugflag;
+DLL_get_Version_infos  get_Version_infos;
+//////////////////////////////////////////////////////////////////////开关网络组合 End of AutoCodes(14:56:22 26-07-2005)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——状态控制器
+typedef int (*DLL_StatusInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//状态设备初始化
+typedef int (*DLL_StatusReset)(ViSession nHandle, char *pErrMsg);//复位仪器设备
+typedef int (*DLL_StatusConfigSwitchStatus)(ViSession nHandle, int nOnoff, char *pErrMsg);//设置发射接收开关状态
+typedef int (*DLL_StatusConfigChannel)(ViSession nHandle, int nType, char *pErrMsg);//设置电台适配器当前的信号通道
+typedef int (*DLL_StatusClose)(ViSession nHandle, char *pErrMsg);//关闭仪器程控句柄
+typedef int (*DLL_set_Status_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_StatusInit  StatusInit;
+DLL_StatusReset  StatusReset;
+DLL_StatusConfigSwitchStatus  StatusConfigSwitchStatus;
+DLL_StatusConfigChannel  StatusConfigChannel;
+DLL_StatusClose  StatusClose;
+DLL_set_Status_Debugflag  set_Status_Debugflag;
+//////////////////////////////////////////////////////////////////////状态控制器 End of AutoCodes(16:15:18 28-07-2005)
+/////////////////////////////////////IVI测试驱动程序接口函数——音频分析仪
+typedef int (*DLL_AudioInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//音频分析仪初始化
+typedef int (*DLL_AudioReset)(ViSession nHandle, char *pErrMsg);//音频分析仪复位
+typedef int (*DLL_AudioConfigSourceActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_AudioConfigSourceOutput)(ViSession nHandle,int onoff,char* pErrMsg);//源输出状态开关
+typedef int (*DLL_AudioConfigInputActiveChannel)(ViSession nHandle, int nInChannel, char* pErrMsg);//激活输入通道 
+typedef int (*DLL_AudioConfigSource)(ViSession nHandle, double dFreq,double dLevel,char *pErrMsg);//源的频率幅度设置
+typedef int (*DLL_AudioConfigMeasType)(ViSession nHandle,int nType,char* pErrMsg);//设置测量处理类型（频率测量、交流电平测量、总失真度、谐波分析、信噪比测量、SINAD测量、直流电平测量）
+typedef int (*DLL_AudioQueryMeasValue)(ViSession nHandle,double *dValue,char *pErrMsg);//依据当前测量类型进行数据采集并返回测量数据
+typedef int (*DLL_AudioClose)(ViSession nHandle, char *pErrMsg);//关闭音频分析仪
+typedef int (*DLL_set_Audio_Debugflag)(int flag,void* debugfuc);//设置是否输出调试信息
+
+DLL_AudioInit  AudioInit;
+DLL_AudioReset  AudioReset;
+DLL_AudioConfigSourceActiveChannel  AudioConfigSourceActiveChannel;
+DLL_AudioConfigSourceOutput  AudioConfigSourceOutput;
+DLL_AudioConfigInputActiveChannel  AudioConfigInputActiveChannel;
+DLL_AudioConfigSource  AudioConfigSource;
+DLL_AudioConfigMeasType  AudioConfigMeasType;
+DLL_AudioQueryMeasValue  AudioQueryMeasValue;
+DLL_AudioClose  AudioClose;
+DLL_set_Audio_Debugflag  set_Audio_Debugflag;
+//////////////////////////////////////////////////////////////////////音频分析仪 End of AutoCodes(09:44:17 22-02-2005)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——调制域分析仪
+typedef int (*DLL_ModulatorInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//调制域分析仪设备初始化
+typedef int (*DLL_ModulatorReset)(ViSession nHandle, char *pErrMsg);//关闭设备控制句柄
+typedef int (*DLL_ModulatorConfigSaveRecall)(ViSession nHandle, int nOperationType,int nRegisterAddress,char *pErrMsg);//状态寄存器控制
+typedef int (*DLL_ModulatorQueryTimeData)(ViSession nHandle,int *pnPointsNum, double *pdFreqData,double *pdFreqScale,double *pdFreqOffset,double *pdTimeData,double *pdTimeScale,double *pdTimeOffset,char *pErrMsg);//读取当前仪器设备的数据
+typedef int (*DLL_ModulatorQueryFreqInterval)(ViSession nHandle,double dFreqBegin,double dFreqEnd,double *pdDaqValue,char* ErrMsg);//查询频率捷变时间
+typedef int (*DLL_ModulatorClose)(ViSession nHandle,char *pErrMsg);//仪器设备关闭
+typedef int (*DLL_set_Modulator_Debugflag)(int nDebugFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_ModulatorInit  ModulatorInit;
+DLL_ModulatorReset  ModulatorReset;
+DLL_ModulatorConfigSaveRecall  ModulatorConfigSaveRecall;
+DLL_ModulatorQueryTimeData  ModulatorQueryTimeData;
+DLL_ModulatorQueryFreqInterval  ModulatorQueryFreqInterval;
+DLL_ModulatorClose  ModulatorClose;
+DLL_set_Modulator_Debugflag  set_Modulator_Debugflag;
+//////////////////////////////////////////////////////////////////////调制域分析仪 End of AutoCodes(09:54:08 12-07-2005)
+
+//////////////////////////////////////////////////////////////////////标量网络分析仪 Begin of AutoCodes(31-03-2008)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——标量网络分析仪
+typedef int (*DLL_ScaNetworkInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//标量网络分析仪初始化
+typedef int (*DLL_ScaNetworkConfigPoints)(ViSession nHandle, int nPoints, char *pErrMsg); //设置点数	 SPd 数设为d（d=101,201,401,801,1601）
+typedef int (*DLL_ScaNetworkLoadSyscal)(ViSession nHandle,int TestStatus,char *pErrMsg);//导入标网校准数据 
+typedef int (*DLL_ScaNetworkQueryData)(ViSession nHandle,int nPoints,double *pdRealData, char *pErrMsg);//读取归一化 测量数据
+typedef int (*DLL_ScaNetworkClose)(ViSession nHandle,char *pErrMsg);//关闭矢网
+typedef int (*DLL_set_ScaNetwork_Debugflag)(int nDebugFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_ScaNetworkInit  ScaNetworkInit;
+DLL_ScaNetworkConfigPoints  ScaNetworkConfigPoints;
+DLL_ScaNetworkLoadSyscal  ScaNetworkLoadSyscal;
+DLL_ScaNetworkQueryData  ScaNetworkQueryData;
+DLL_ScaNetworkClose  ScaNetworkClose;
+DLL_set_ScaNetwork_Debugflag  set_ScaNetwork_Debugflag;
+//////////////////////////////////////////////////////////////////////标量网络分析仪 End of AutoCodes(31-03-2008)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——矢量网络分析仪
+typedef int (*DLL_VectorInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//矢量网络分析仪初始化
+typedef int (*DLL_VectorReset)(ViSession nHandle,char *pErrMsg);//仪器设备复位
+typedef int (*DLL_VectorLoadSyscal)(ViSession nHandle,char *nRegisterValue,char *pErrMsg);//调用矢网寄存器       
+typedef int (*DLL_VectorConfigMeasType)(ViSession nHandle, int nSParam, char *pErrMsg); //S参数选择，0:S11;1:S12;2:S21;3:S22 
+typedef int (*DLL_VectorConfigScaleRef)(ViSession nHandle,int nValue,double dValue,char *pErrMsg);//配置矢网比例参考 0 - Auto (Default Value) 1 - PDIVision  2 - RLEVel 3 - RPOSition  
+typedef int (*DLL_VectorConfigAutoscaleStatus)(ViSession nHandle,int nAutoscaleOnoff, char *pErrMsg); //是否进行自动比例，1 = 打开;0 = 关闭    
+typedef int (*DLL_VectorQuerySweepTime)(ViSession nHandle, double *pdTime, char *pErrMsg);//查询扫描时间
+typedef int (*DLL_VectorQueryPower)(ViSession nHandle, double *pdPower, char *pErrMsg);//查询功率
+typedef int (*DLL_VectorQueryPoints)(ViSession nHandle, int *nSweepPoints, char *pErrMsg);//查询扫描时间
+typedef int (*DLL_VectorPlaceMarkerToFreq)(ViSession nHandle,double dFreqValue,char *pErrMsg);//放置频谱分析仪普通光标到特定频率处  Hz
+typedef int (*DLL_VectorSearchMarkerType)(ViSession nHandle,int nMarkerType,char *pErrMsg);//放置频谱分析仪普通光标到特定频率处 0-MAXimum 1-MINimum 2-RPEak 3-LPEak 4-NPEak 5-TARGet 6-LTARget  7-RTARget  8-COMPression
+typedef int (*DLL_VectorSetFormatType)(ViSession nHandle, int nFormatType, char *pErrMsg);//设置显示模式 0-MLOGarithmic 1-PHASe 2-GDELay 3-POLar 4-SMITh 5-SADMittance 6-UPHase 7-IMAGinary 8-REAL 9-SWR 	10-MLINear 11-KELVin 12-FAHRenheit 13-CELSius
+typedef int (*DLL_VectorSetSweepMode)(ViSession nHandle, int nMode, char *pErrMsg);//设置扫描模式 0-HOLD 1-CONT 2-GROups 3-SINGle 
+typedef int (*DLL_VectorPerformSweep)(ViSession nHandle, int nMode, char *pErrMsg);//1：连续扫描 0：单次扫描
+typedef int (*DLL_VectorQueryMarkerYValue)(ViSession nHandle,double *pValue,char *pErrMsg);//查询光标幅度
+typedef int (*DLL_VectorQueryMarkerXValue)(ViSession nHandle,double *pValue,char *pErrMsg);//查询光标频率
+typedef int (*DLL_VectorQueryData)(ViSession nHandle,int nDataType,int *pnPointsNum,double *pdRealData,double *pdImagData,char *pErrMsg);//读取测量数据 //nDataType:SDIV|SMEM|SDATA|FMEM|FDATA
+typedef int (*DLL_VectorQueryFreqStartStop)(ViSession nHandle,int nSweepType,double *pdStartValue,double *pdStopValue,char *pErrMsg);//查询网络仪频率开始值
+typedef int (*DLL_VectorClose)(ViSession nHandle,char *pErrMsg);//关闭矢网
+typedef int (*DLL_set_Vector_Debugflag)(int nDebugFlag,void* debugfuc);//设置是否输出调试信息
+typedef int (*DLL_VectorQueryPowerStartStop)(ViSession nHandle,double *pdStartValue,double *pdStopValue,char *pErrMsg);//查询网络仪频率开始值
+
+typedef int  (*DLL_VectorPlaceMarkerToPower)(ViSession nHandle,int MarkerIndex,double dPowerValue,char *pErrMsg);//放置普通光标到特定功率处
+typedef int  (*DLL_VectorSetMarkerOff)(ViSession nHandle,char *pErrMsg); 
+typedef int  (*DLL_VectorSetMarkerRefPower)(ViSession nHandle,double dRefPower,char *pErrMsg);
+typedef int  (*DLL_VectorQueryRefY)(ViSession nHandle,int MarkerIndex,double *dRefY,char *pErrMsg);
+typedef int  (*DLL_VectorQueryPhaseOffset)(ViSession nHandle,int MarkerIndex,double *pPhaseoffset,char *pErrMsg);
+typedef int  (*DLL_VectorQueryIMFrequences)(ViSession nHandle,double *FCenter,double *DeltaF,char *pErrMsg);
+typedef int  (*DLL_VectorQueryIMPowers)(ViSession nHandle,double FCenter,double DeltaF,double *P1,double *P2,double *pdLeft,double *pdRight,char *pErrMsg); 
+typedef int  (*DLL_VectorSetIMPower)(ViSession nHandle,double TPower,char *pErrMsg); 
+typedef int  (*DLL_VectorSetIMMeasType)(ViSession nHandle, int nMeasParam, char *pErrMsg);
+typedef int  (*DLL_VectorQueryAvgSate)(ViSession nHandle, int *nOnOff, int *nAvg,char *pErrMsg);
+typedef int  (*DLL_VectorAvgState)(ViSession nHandle, int nOnOff, char *pErrMsg);
+typedef int  (*DLL_VectorQueryYAxisData)(ViSession nHandle,double *pdScaleValue,double *pdRefLevelValue,double *pdPositionValue,char *pErrMsg);//查询网络仪频率开始值
+typedef int  (*DLL_VectorSourceOutputState)(ViSession nHandle,int nState,char *pErrMsg);//信号源输出控制
+typedef int  (*DLL_VectorQueryConfigInfo)(ViSession nHandle,double *IFBand,int *nAvgState,int *nAvgNum,int *nSmoothState,double *nSmoothNum,char *pErrMsg);
+
+DLL_VectorInit  VectorInit;
+DLL_VectorReset  VectorReset;
+DLL_VectorLoadSyscal  VectorLoadSyscal;
+DLL_VectorConfigMeasType  VectorConfigMeasType;
+DLL_VectorConfigScaleRef 	 VectorConfigScaleRef;
+DLL_VectorConfigAutoscaleStatus   VectorConfigAutoscaleStatus;
+DLL_VectorQuerySweepTime    VectorQuerySweepTime;
+DLL_VectorQueryPowerStartStop    VectorQueryPowerStartStop; 
+DLL_VectorQueryPower  VectorQueryPower;
+DLL_VectorQueryPoints  VectorQueryPoints;
+DLL_VectorQueryFreqStartStop  VectorQueryFreqStartStop;
+DLL_VectorPlaceMarkerToFreq  VectorPlaceMarkerToFreq;
+DLL_VectorSearchMarkerType  VectorSearchMarkerType;
+DLL_VectorSetFormatType  VectorSetFormatType;
+DLL_VectorSetSweepMode  VectorSetSweepMode;
+DLL_VectorPerformSweep VectorPerformSweep;
+DLL_VectorQueryMarkerYValue  VectorQueryMarkerYValue;
+DLL_VectorQueryMarkerXValue  VectorQueryMarkerXValue; 
+DLL_VectorQueryData 	VectorQueryData;
+DLL_VectorQueryYAxisData 	VectorQueryYAxisData; 
+DLL_VectorSourceOutputState    VectorSourceOutputState;
+DLL_VectorPlaceMarkerToPower 	VectorPlaceMarkerToPower; 
+DLL_VectorSetMarkerOff 	    VectorSetMarkerOff; 
+DLL_VectorSetMarkerRefPower VectorSetMarkerRefPower; 
+DLL_VectorQueryRefY 	    VectorQueryRefY; 
+DLL_VectorQueryPhaseOffset 	VectorQueryPhaseOffset; 
+DLL_VectorQueryIMFrequences VectorQueryIMFrequences; 
+DLL_VectorQueryIMPowers 	VectorQueryIMPowers; 
+DLL_VectorSetIMPower 	    VectorSetIMPower; 
+DLL_VectorSetIMMeasType 	VectorSetIMMeasType; 
+DLL_VectorQueryAvgSate 	    VectorQueryAvgSate; 
+DLL_VectorAvgState 	        VectorAvgState; 
+DLL_VectorQueryConfigInfo	VectorQueryConfigInfo;
+DLL_VectorClose		VectorClose;
+DLL_set_Vector_Debugflag	set_Vector_Debugflag;
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——协议分析仪
+typedef int (*DLL_ProtocolInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//仪器设备初始化
+typedef int (*DLL_ProtocolReset)(ViSession nHandle, char *pErrMsg);//仪器设备复位
+typedef int (*DLL_ProtocolSelftest)(ViSession nHandle, char *pErrMsg);//仪器设备自检
+typedef int (*DLL_ProtocolConfig)(ViSession nHandle, int *pnData,int nLength,char *pErrMsg);//仪器设备参数设置：数据格式另定
+typedef int (*DLL_ProtocolCaptureBegin)(ViSession nHandle, char *pErrMsg);//仪器设备数据检测开始
+typedef int (*DLL_ProtocolCaptureStop)(ViSession nHandle, char *pErrMsg);//仪器设备数据检测停止
+typedef int (*DLL_ProtocolReadData)(ViSession nHandle, int *pnData,int *pnLength,char *pErrMsg);//仪器设备数据读取
+typedef int (*DLL_ProtocolClose)(ViSession nHandle, char *pErrMsg);//仪器设备关闭
+typedef int (*DLL_set_Protocol_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_ProtocolInit  ProtocolInit;
+DLL_ProtocolReset  ProtocolReset;
+DLL_ProtocolSelftest  ProtocolSelftest;
+DLL_ProtocolConfig  ProtocolConfig;
+DLL_ProtocolCaptureBegin  ProtocolCaptureBegin;
+DLL_ProtocolCaptureStop  ProtocolCaptureStop;
+DLL_ProtocolReadData  ProtocolReadData;
+DLL_ProtocolClose  ProtocolClose;
+DLL_set_Protocol_Debugflag  set_Protocol_Debugflag;
+//////////////////////////////////////////////////////////////////////协议分析仪 End of AutoCodes(20:10:04 21-11-2005)
+
+//////////////////////////////////////////////////////////////////////误码分析仪 Begin of AutoCodes(20:21:12 21-11-2005)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——误码分析仪
+typedef int (*DLL_MismeterInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//误码分析仪初始化
+typedef int (*DLL_MismeterReset)(ViSession nHandle, char *pErrMsg);//误码分析仪复位
+typedef int (*DLL_MismeterClose)(ViSession nHandle,char* pErrMsg);//关闭仪器控制
+typedef int (*DLL_set_Mismeter_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_MismeterInit  MismeterInit;
+DLL_MismeterReset  MismeterReset;
+DLL_MismeterClose  MismeterClose;
+DLL_set_Mismeter_Debugflag  set_Mismeter_Debugflag;
+//////////////////////////////////////////////////////////////////////误码分析仪 End of AutoCodes(20:21:12 21-11-2005)
+
+//////////////////////////////////////////////////////////////////////噪声仪 Begin of AutoCodes(09:45:28 10-02-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——噪声仪
+typedef int (*DLL_NoisemeterInit)(ViRsrc resourceName,ViSession* pnHandle,char* pErrMsg);//噪声仪初始化
+typedef int (*DLL_NoisemeterReset)(ViSession nHandle,char* pErrMsg);//噪声仪状态复位
+typedef int (*DLL_NoisemeterConfigFixedFreq)(ViSession nHandle, double dFreqValue, char *pErrMsg);//设置噪声仪固定点频率
+typedef int (*DLL_NoisemeterConfigListFreq)(ViSession nHandle,int nPointsNum, double *pdFreqList,char *pErrMsg);//设置噪声仪频率列表模式
+typedef int (*DLL_NoisemeterConfigAveraging)(ViSession nHandle,int nOnoff,int nValue,char *pErrMsg);//设置噪声仪测量平均次数
+typedef int (*DLL_NoisemeterConfigNoiseLossBefore)(ViSession nHandle,int nPointsNum, double *pdFreqList,double *pdLossBefore,char *pErrMsg);//设置噪声仪被测件前补偿
+typedef int (*DLL_NoisemeterConfigNoiseLossAfter)(ViSession nHandle,int nPointsNum, double *pdFreqList,double *pdLossAfter,char *pErrMsg);//设置噪声仪被测件后补偿
+typedef int (*DLL_NoisemeterConfigNoiseLossMode)(ViSession nHandle,int nBeforeType, int nAfterType,char *pErrMsg);//设置噪声仪补偿模式
+typedef int (*DLL_NoisemeterConfigCalOnoff)(ViSession nHandle,int nOnOff, char* pErrMsg);//噪声仪校准状态设置
+typedef int (*DLL_NoisemeterQueryNoiseFigureFixed)(ViSession nHandle,double *pdNoiseFigure,char *pErrMsg);//读取点频模式下噪声系数
+typedef int (*DLL_NoisemeterQueryNoiseFigureList)(ViSession nHandle,double *pdNoiseFigure,char *pErrMsg);//读取频率列表模式下噪声系数
+typedef int (*DLL_NoisemeterPerformCalibration)(ViSession nHandle, char* pErrMsg);//噪声仪执行校准
+
+typedef int (*DLL_NoisemeterQueryGainFixed)(ViSession nHandle,double *pdGainFixed,char *pErrMsg);//读取增益数据 点
+typedef int (*DLL_NoisemeterQueryGainList)(ViSession nHandle,double *pdGainList,char *pErrMsg);//读取增益数据 列表
+typedef int (*DLL_NoisemeterConfigSweepMode)(ViSession nHandle,int nSweepMode, char *pErrMsg);//设置扫描模式 1单扫 2连续扫 
+typedef int (*DLL_NoisemeterConfigRenewSweep)(ViSession nHandle, char *pErrMsg);//设置重新扫描
+
+typedef int (*DLL_NoisemeterClose)(ViSession nHandle,char *pErrMsg);//噪声仪关闭
+typedef int (*DLL_NoisemeterQueryStartStopFreq)(ViSession nHandle, double *dStartValue, double *dStopValue, int *nPoints, char *pErrMsg);//设置起始终止频率 及点数  MHz	
+typedef int (*DLL_NoisemeterLoadCal)(ViSession nHandle, char *cal, char *pErrMsg);//
+
+DLL_NoisemeterInit  NoisemeterInit;
+DLL_NoisemeterReset  NoisemeterReset;
+DLL_NoisemeterConfigFixedFreq  NoisemeterConfigFixedFreq;
+DLL_NoisemeterConfigListFreq  NoisemeterConfigListFreq;
+DLL_NoisemeterConfigAveraging  NoisemeterConfigAveraging;
+DLL_NoisemeterConfigNoiseLossBefore  NoisemeterConfigNoiseLossBefore;
+DLL_NoisemeterConfigNoiseLossAfter  NoisemeterConfigNoiseLossAfter;
+DLL_NoisemeterConfigNoiseLossMode  NoisemeterConfigNoiseLossMode;
+DLL_NoisemeterConfigCalOnoff  NoisemeterConfigCalOnoff;
+DLL_NoisemeterQueryNoiseFigureFixed  NoisemeterQueryNoiseFigureFixed;
+DLL_NoisemeterQueryNoiseFigureList  NoisemeterQueryNoiseFigureList;
+DLL_NoisemeterPerformCalibration  NoisemeterPerformCalibration;
+DLL_NoisemeterClose  NoisemeterClose;
+DLL_NoisemeterQueryStartStopFreq NoisemeterQueryStartStopFreq;
+DLL_NoisemeterLoadCal NoisemeterLoadCal;
+DLL_NoisemeterQueryGainFixed  NoisemeterQueryGainFixed;
+DLL_NoisemeterQueryGainList   NoisemeterQueryGainList;
+DLL_NoisemeterConfigSweepMode NoisemeterConfigSweepMode;
+DLL_NoisemeterConfigRenewSweep NoisemeterConfigRenewSweep;
+//////////////////////////////////////////////////////////////////////噪声仪 End of AutoCodes(09:45:28 10-02-2006)
+
+//////////////////////////////////////////////////////////////////////电子负载 Begin of AutoCodes(07:34:47 15-06-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——电子负载
+typedef int (*DLL_LoadInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//电子负载初始化
+typedef int (*DLL_LoadReset)(ViSession nHandle, char *pErrMsg);//电子负载复位
+typedef int (*DLL_LoadConfigInputState)(ViSession nHandle,int nOnoff,char* pErrMsg);//设置电子负载的输入状态
+typedef int (*DLL_LoadConfigOperatingMode)(ViSession nHandle,int nType,char* pErrMsg);//设置电子负载的操作处理类型 0：电流；1：电阻；2：电压
+typedef int (*DLL_LoadConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//设置电子负载的当前通道 1---5
+typedef int (*DLL_LoadConfigVoltage)(ViSession nHandle,int nType,double dVoltageValue,char* pErrMsg);//设置电子负载的电压(V) nType: 0,电压；1，最大值；2，最小值
+typedef int (*DLL_LoadConfigCurrent)(ViSession nHandle,int nType,double dCurrentValue,char* pErrMsg);//设置电子负载的电流 (A) nType: 0,电流；1最大值；2，最小值
+typedef int (*DLL_LoadConfigResistance)(ViSession nHandle,int nType,double dResistanceValue,char* pErrMsg);//设置电子负载的电阻()
+typedef int (*DLL_LoadConfigProtOutput)(ViSession nHandle,int nMode,char* pErrMsg);//nMode: 0,电流保护关；1,电流保护开；
+typedef int (*DLL_LoadConfigProtCurrent)(ViSession nHandle,double dProtCurrentValue ,char* pErrMsg);//设置保护电流 
+typedef int (*DLL_LoadMeasureCurrent)(ViSession nHandle,int nType,double *pdValue,char* pErrMsg);//测量电子负载的电流
+typedef int (*DLL_LoadMeasureVoltage)(ViSession nHandle,int nType,double *pdValue,char* pErrMsg);//测量电子负载的电压   nType: 0,电压；1，最大值；2，最小值
+typedef int (*DLL_LoadMeasurePower)(ViSession nHandle,int nType,double *pdValue,char* pErrMsg);//测量电子负载的功率
+typedef int (*DLL_LoadClose)(ViSession nHandle,char* pErrMsg);//关闭仪器控制
+typedef int (*DLL_set_Load_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_LoadInit  LoadInit;
+DLL_LoadReset  LoadReset;
+DLL_LoadConfigInputState  LoadConfigInputState;
+DLL_LoadConfigOperatingMode  LoadConfigOperatingMode;
+DLL_LoadConfigActiveChannel  LoadConfigActiveChannel;
+DLL_LoadConfigVoltage  LoadConfigVoltage;
+DLL_LoadConfigCurrent  LoadConfigCurrent;
+DLL_LoadConfigResistance  LoadConfigResistance;
+DLL_LoadConfigProtOutput  LoadConfigProtOutput;
+DLL_LoadConfigProtCurrent  LoadConfigProtCurrent;
+DLL_LoadMeasureCurrent  LoadMeasureCurrent;
+DLL_LoadMeasureVoltage  LoadMeasureVoltage;
+DLL_LoadMeasurePower  LoadMeasurePower;
+DLL_LoadClose  LoadClose;
+DLL_set_Load_Debugflag  set_Load_Debugflag;
+//////////////////////////////////////////////////////////////////////电子负载 End of AutoCodes(07:34:47 15-06-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——模块化电源
+typedef int (*DLL_DCModuleInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//模块化电源初始化
+typedef int (*DLL_DCModuleReset)(ViSession nHandle, char *pErrMsg);//模块化电源复位
+typedef int (*DLL_DCModuleCloseRm)(char *pErrMsg);//模块化电源关掉资源句柄
+typedef int (*DLL_DCModuleConfigActiveChannel)(ViSession nHandle,int nChannel,char* pErrMsg);//多端口仪表设置当前激活的通道
+typedef int (*DLL_DCModuleConfigOutputStatus)(ViSession nHandle,int nOnoff,char* pErrMsg);//设置模块化电源的输入状态
+typedef int (*DLL_DCModuleConfigVoltage)(ViSession nHandle,double dVoltageValue,char* pErrMsg);//设置模块化电源的电压
+typedef int (*DLL_DCModuleConfigCurrent)(ViSession nHandle,double dCurrentValue,char* pErrMsg);//设置模块化电源的电流
+typedef int (*DLL_DCModuleConfigProtVolt)(ViSession nHandle,double dProtVoltValue,char* pErrMsg);//设置过压保护
+typedef int (*DLL_DCModuleConfigProtCurrStatus)(ViSession nHandle,int nOnOff,char* pErrMsg);//设置过流保护开关
+typedef int (*DLL_DCModuleConfigProtClear)(ViSession nHandle,int nClear,char* pErrMsg);//清除保护 0：清除电压，1：清除电流，2全部清除
+typedef int (*DLL_DCModuleQueryData)(ViSession nHandle,double *pdVoltageValue,double *pdCurrentValue,char *pErrMsg);//查询当前通道的控制电压与电流
+typedef int (*DLL_DCModuleClose)(ViSession nHandle,char* pErrMsg);//关闭模块化电源
+typedef int (*DLL_set_DCModule_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_DCModuleInit  DCModuleInit;
+DLL_DCModuleReset  DCModuleReset;
+DLL_DCModuleCloseRm  DCModuleCloseRm;
+DLL_DCModuleConfigActiveChannel  DCModuleConfigActiveChannel;
+DLL_DCModuleConfigOutputStatus  DCModuleConfigOutputStatus;
+DLL_DCModuleConfigVoltage  DCModuleConfigVoltage;
+DLL_DCModuleConfigCurrent  DCModuleConfigCurrent;
+DLL_DCModuleConfigProtVolt  DCModuleConfigProtVolt;
+DLL_DCModuleConfigProtCurrStatus  DCModuleConfigProtCurrStatus;
+DLL_DCModuleConfigProtClear  DCModuleConfigProtClear;
+DLL_DCModuleQueryData  DCModuleQueryData;
+DLL_DCModuleClose  DCModuleClose;
+DLL_set_DCModule_Debugflag  set_DCModule_Debugflag;
+//////////////////////////////////////////////////////////////////////模块化电源 End of AutoCodes(07:35:02 15-06-2006)
+
+
+//////////////////////////////////////////////////////////////////////数字IO Begin of AutoCodes(17:12:10 15-06-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——数字IO
+typedef int (*DLL_DataIOInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//数字IO初始化
+typedef int (*DLL_DataIOReset)(ViSession nHandle, char *pErrMsg);//数字IO复位
+typedef int (*DLL_DataIOConfigPort)(ViSession nHandle,int nPortNum,int nPortType,int nClockMode,int nClockSource,int nPolarity,char* pErrMsg);//设置各端口的状态
+typedef int (*DLL_DataIOConfigTriggerIn)(ViSession nHandle,int nState,int nTriggerLine,char* pErrMsg);//设置触发线TRIGIN的状态
+typedef int (*DLL_DataIOConfigTriggerOut)(ViSession nHandle,int nState,int nPolarity,int nTriggerLine,int nTriggerSource,char* pErrMsg);//设置触发线TRIGOUT的状态
+typedef int (*DLL_DataIOConfigRegister)(ViSession nHandle,int nPortNum,int nSource,int nPolarity,char *pErrMsg);//设置各端口的寄存器状态
+typedef int (*DLL_DataIOConfigInterrupt)(ViSession nHandle,int nSource,int nTransitionType,char *pErrMsg);//设置中断触发源的状态
+typedef int (*DLL_DataIOPerformWritePort)(ViSession nHandle, int nPortNum,int nDataValue,char* pErrMsg);//执行写端口处理
+typedef int (*DLL_DataIOPerformReadPort)(ViSession nHandle, int nPortNum,int *pnDataValue,char* pErrMsg);//执行读取端口处理
+typedef int (*DLL_DataIOQueryDirectIO)(ViSession nHandle, int nCmdValue, char* pResponseString,char* pErrMsg);//查询状态
+typedef int (*DLL_DataIOQueryPort)(ViSession nHandle,int nPortNum,int *pPortType,int *pClockMode,int *pClockSource,int *pPolarity,char* pErrMsg); //查询各端口状态
+typedef int (*DLL_DataIOQueryInterrupt)(ViSession nHandle,int *pSource, int *pTransitionType, char* pErrMsg); // 查询中断触发源的状态
+typedef int (*DLL_DataIOQueryRegister)(ViSession nHandle, int nPortNum, int *pSource, int *pPolarity, char* pErrMsg);//查询各端口的寄存器状态
+typedef int (*DLL_DataIOQueryTriggerOut)(ViSession nHandle,int *pState,int *pPolarity,int *pTriggerLine,int *pTriggerSource,char* pErrMsg); // 查询触发线TRIGOUT的状态
+typedef int (*DLL_DataIOQueryTriggerIn)(ViSession nHandle, int *pState,int *pTriggerLine,char* pErrMsg ); //查询触发线TRIGIN的状态
+typedef int (*DLL_DataIOClose)(ViSession nHandle,char* pErrMsg);//关闭数字IO
+typedef int (*DLL_set_DataIO_Debugflag)(int nFlag,void* debugfuc);//设置是否输出调试信息
+
+DLL_DataIOInit  DataIOInit;
+DLL_DataIOReset  DataIOReset;
+DLL_DataIOConfigPort  DataIOConfigPort;
+DLL_DataIOConfigTriggerIn  DataIOConfigTriggerIn;
+DLL_DataIOConfigTriggerOut  DataIOConfigTriggerOut;
+DLL_DataIOConfigRegister  DataIOConfigRegister;
+DLL_DataIOConfigInterrupt  DataIOConfigInterrupt;
+DLL_DataIOPerformWritePort  DataIOPerformWritePort;
+DLL_DataIOPerformReadPort  DataIOPerformReadPort;
+DLL_DataIOQueryDirectIO  DataIOQueryDirectIO;
+DLL_DataIOQueryPort  DataIOQueryPort;
+DLL_DataIOQueryInterrupt  DataIOQueryInterrupt;
+DLL_DataIOQueryRegister  DataIOQueryRegister;
+DLL_DataIOQueryTriggerOut  DataIOQueryTriggerOut;
+DLL_DataIOQueryTriggerIn  DataIOQueryTriggerIn;
+DLL_DataIOClose  DataIOClose;
+DLL_set_DataIO_Debugflag  set_DataIO_Debugflag;
+//////////////////////////////////////////////////////////////////////数字IO End of AutoCodes(17:12:10 15-06-2006)
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——数字IO
+//指令发生器函数调用
+typedef int (*DLL_DutCtrlInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//初始化
+typedef int (*DLL_DutCtrlReset)(ViSession nHandle,char *pErrMsg);//复位
+typedef int (*DLL_DutCtrlConfigChannel)(ViSession nHandle,int mode,int nChannelIndex,double dVoltVal,int nPulseWidth,int nProVoltState,double dProVolt,int nProCurreState,double dProCurre,char* pErrMsg);//nChannelIndex:通道索引，起始为0，dVoltVal:单位为V,dPulseWidth：单位为S
+typedef int (*DLL_DutCtrlClose)(ViSession nHandle, char *pErrMsg);//关闭
+typedef int (*DLL_getDutCtrlChannelNums)(int *nChannelNum);
+typedef int (*DLL_set_DutCtrl_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+DLL_DutCtrlInit  DutCtrlInit;
+DLL_DutCtrlReset  DutCtrlReset;
+DLL_DutCtrlConfigChannel  DutCtrlConfigChannel;
+DLL_DutCtrlClose  DutCtrlClose;
+DLL_getDutCtrlChannelNums  getDutCtrlChannelNums;
+DLL_set_DutCtrl_Debugflag  set_DutCtrl_Debugflag;
+//////////////////////////////////////////////////////////////////////数字IO End of AutoCodes(17:12:10 15-06-2006)
+//////////////////////////////////////////////////////////////////////调配器 Begin of AutoCodes(10:08:44 10-07-2006)
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——调配器
+typedef int (*DLL_AdapterInit)(ViRsrc resourceName, ViSession *pnHandle,char *pErrMsg);//调配器初始化
+typedef int (*DLL_AdapterReset)(ViSession nHandle,char *pErrMsg);//复位调配器，电机归零
+typedef int (*DLL_AdapterConfigMotorDisplace)(ViSession nHandle,int nAxis,double dDisplaceValue,char *pErrMsg);//设置电机每步行走距离
+typedef int (*DLL_AdapterPerformMotorSteps)(ViSession nHandle, int nAxis,int nStepsNum,char *pErrMsg);//电机执行行走步数
+typedef int (*DLL_AdapterPerformMotorPos)(ViSession nHandle, int nAxis,double dDisplace,char *pErrMsg);//电机执行行走距离
+typedef int (*DLL_AdapterPerformStopRun)(ViSession nHandle,char *pErrMsg);//电机停止运动
+typedef int (*DLL_AdapterQueryMotorSteps)(ViSession nHandle, int nAxis,int *pnStepsNum,char *pErrMsg);//查询当前电机步数
+typedef int (*DLL_AdapterQueryMotorPos)(ViSession nHandle, int nAxis,int *pnStepsNum,char *pErrMsg);//查询当前电机位置
+typedef int (*DLL_AdapterClose)(ViSession nHandle, char *pErrMsg);//调配器关闭
+typedef int (*DLL_set_Adapter_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_AdapterInit  AdapterInit;
+DLL_AdapterReset  AdapterReset;
+DLL_AdapterConfigMotorDisplace  AdapterConfigMotorDisplace;
+DLL_AdapterPerformMotorSteps  AdapterPerformMotorSteps;
+DLL_AdapterPerformMotorPos  AdapterPerformMotorPos;
+DLL_AdapterPerformStopRun  AdapterPerformStopRun;
+DLL_AdapterQueryMotorSteps  AdapterQueryMotorSteps;
+DLL_AdapterQueryMotorPos  AdapterQueryMotorPos;
+DLL_AdapterClose  AdapterClose;
+DLL_set_Adapter_Debugflag  set_Adapter_Debugflag;
+//////////////////////////////////////////////////////////////////////调配器 End of AutoCodes(10:08:44 10-07-2006)
+//温度巡检仪
+typedef int (*DLL_SWP_Open)(int comPort,long baudRate, char *pErrMsg );
+typedef int (*DLL_SWP_Read)(int comPort,int nDevIdx,int nChanIndex,double *Value,char *pErrMsg);
+typedef int (*DLL_SWP_Close)(int comPort,char *pErrMsg );
+
+DLL_SWP_Open  SWP_Open;
+DLL_SWP_Read  SWP_Read; 
+DLL_SWP_Close  SWP_Close; 
+
+/////////////////////////////////////TD-IVI测试驱动程序接口函数——调配器
+typedef int (*DLL_RemoteTestInit)(ViRsrc resourceName, ViSession *pnHandle,int nRemoteType,char *pErrMsg);//调配器初始化
+typedef int (*DLL_RemoteTestReset)(ViSession nHandle,char *pErrMsg);//复位调配器，电机归零
+typedef int (*DLL_RemoteTestQueryVolt)(ViSession nHandle,int nChanIndex,double *pdVoltValue,char *pErrMsg);//设置电机每步行走距离
+typedef int (*DLL_RemoteTestClose)(ViSession nHandle, char *pErrMsg);//调配器关闭
+typedef int (*DLL_set_RemoteTest_Debugflag)(int nDebugFlag, void *debugfuc);//设置是否输出调试信息
+
+DLL_RemoteTestInit  RemoteTestInit;
+DLL_RemoteTestReset  RemoteTestReset;
+DLL_RemoteTestQueryVolt  RemoteTestQueryVolt;
+DLL_RemoteTestClose  RemoteTestClose;
+DLL_set_RemoteTest_Debugflag  set_RemoteTest_Debugflag;
+
+
+//绑定数据段
+int DBBindColsToData(int hStateCmd,TABLEFIN FinRecord);
+//得到数组中最小值和最大值
+void GetMinandMaxOfArrage(double dArrage[],int nNum,double *pMinVal,double *pMaxVal);
+int  GetCalData(char *InstrType,char *ChannelValue,double dFreq,double *dCalData,char *pErrMsg); //得到校准数据
+int  TP_LoadCalDataFromFileName(char *filename,char* pErrMsg);  //装入校准文件
+int  LoadDllsAndInitInstrs(int nInstrNum,int *InstrIndex,char *pDllDir,char *pErrMsg); //装入TD库，初始化设备
+void CloseInstrsAndFreeTDLibrary(int nInstrNum,int *InstrIndex,char *pErrMsg);//关闭设备和释放TD库
+
+void GetColoumnCheckName(char *Coloumnname,int nState) ;   ///
+
+typedef int (*DLL_SendFileDataForTDM)(char *pErrMsg); 
+#if defined(__cplusplus) || defined(__cplusplus__)
+}
+#endif
+
+/*****************************************************************************/
+/*=== END INCLUDE FILE ======================================================*/
+/*****************************************************************************/
+#endif

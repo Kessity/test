@@ -1,0 +1,43 @@
+/*= TD-IVI COMMON ===================================================*/
+
+#ifndef __SPECIAL0ICD_H__
+#define __SPECIAL0ICD_H__
+
+#include <vpptype.h>//VXIplug&play instrument driver header file
+
+#if defined(__cplusplus) || defined(__cplusplus__)
+extern "C" {
+#endif
+
+#define MAIN_PART_TITLE "自动化射频检测系统软件平台"//软件名称
+#define EXECUTE_SUBKEY "ZXC-AV70002"//注册项
+
+//#define UUTS_DATABASE_SOURCE "DSN=MIXER-UUTS"//联接的UUT数据库数据源
+#define PARAMS_DATABASE_SOURCE "DSN=MIXER-PARAMS"//联接的测试参数数据库数据源
+#define DATA_DATABASE_SOURCE "DSN=MIXER-DATA"//联接的测试结果数据库数据源
+#define RESOURES_DATABASE_SOURCE "DSN=MIXER-RESOURCE"//联接的测试资源数据库数据源
+#define CONTROL_DATABASE_SOURCE "DSN=MIXER-CONTROL"//联接的数字IO控制码数据库源
+#define SWITCH_DATABASE_SOURCE  "DSN=MIXER-SWITCH"
+
+#define MAIN_DEFAULT_PATH "F:\\A402\\work"//缺省的执行目录
+#define DEFAULT_BACKGROUD_BMP_FILENAME "bmps\\mainface800X600AV70002.bmp"//背景缺省位图
+#define MAX_INTERFACETYPE_VALUE 7//最大接口类型数值
+
+#define MAX_WORKMODE_NUM 4//工作模式数目
+#define MAX_WORKMODE_TITLE 20//显示标题信息
+#define MAX_WORKMODE_HELP 256//显示帮助信息
+typedef struct workmodemsg{
+  int nValue;//数值
+  char Title[MAX_WORKMODE_TITLE];//标题
+  char Msg[MAX_WORKMODE_HELP];//显示信息
+  }WORKMODECONTROL;//执行方式处理数据结构
+
+extern WORKMODECONTROL WorkModes[];//保存执行方式
+#if defined(__cplusplus) || defined(__cplusplus__)
+}
+#endif
+
+/*****************************************************************************/
+/*=== END INCLUDE FILE ======================================================*/
+/*****************************************************************************/
+#endif

@@ -1,0 +1,99 @@
+/*= TD-IVI COMMON ===================================================*/
+
+#ifndef __SPECIALICD_H__
+#define __SPECIALICD_H__
+
+#include <vpptype.h>//VXIplug&play instrument driver header file
+
+#if defined(__cplusplus) || defined(__cplusplus__)
+extern "C" {
+#endif
+//序列常量定义
+#define MAX_PLAN   6//最大计划数
+#define MAX_STEP   20//最大步骤数
+//#define MAX_STEP_INSTRS_NUM  3		 //每个测试步骤包括的最大仪器个数
+#define MAX_POINTS   1601//最大控制点数601	 751
+#define MAX_RESULT_POINTS  20	 //第二结果点数
+#define MAX_CHANNELS 72//每次测试的最多通道数目
+#define MAX_LINKS    2//单个通道中的最多连接数目
+
+
+#define MAX_FILE_HEADER_LENGTH 20//文件控制头最大长度
+#define MAX_INSTR_NAME_LENGTH 20//仪器名称最大长度
+#define MAX_INSTR_TYPE_NAME_LENGTH 40//仪器类型名称最大长度
+#define MAX_INSTR_PORTNAME_LENGTH 80//仪器端口名称最大长度
+#define MAX_INSTRS_NUM 17//当前仪器设备类型最多个数
+#define MAX_INSTR_PORTS_NUM 156//仪器端口总数目
+#define MAX_MACHINES_NUM 8//每类仪器设备中的最多仪器数目
+
+#define SYSMAKE_PART_TITLE "系统搭建"//软部件名称
+#define TS_SYSCHECK "平台自检自校..."//工具条提示信息
+#define TS_EXECSFP  "执行虚拟软面板..."//工具条提示信息
+
+#define MAX_VXI_LOGICAL_ADDRESS 255//VXI总线逻辑地址的最大数值
+#define MAX_GPIB_LOGICAL_ADDRESS 30//GPIB总线逻辑地址的最大数值
+
+//仪器种类定义
+#define I_SPECTRUM     0//频谱分析仪
+#define I_VECTOR       1//矢量网络分析仪
+#define I_RFSOURCE     2//合成信号源
+#define I_NETWORK      3//标量网络分析仪 
+#define I_POWERMETER   4//功率计
+#define I_SWITCH       5//开关矩阵
+#define I_DCMODULE     6//程控直流电源
+#define I_CYMOMETER    7//频率计
+#define I_RFSOURCE2    8//合成信号源2 外挂信号源
+#define I_NOISEMETER   9//噪声系数测试仪 
+#define I_CTRL_DEV	   10//遥控指令发生器
+#define I_REMOTE_DEV   11//遥测
+#define I_OSCILLOGRAPH 12//示波器
+#define I_DCPOWER_1    13//电源
+#define I_DCPOWER_2    14//电源
+#define I_DCPOWER_3    15//电源
+#define I_DCPOWER_4    16//电源
+#define I_COM_PANEL    14//比较面板
+
+//#define I_OSCILLOGRAPH 50//数字示波器 
+
+#define I_STATUS    	 52//状态控制器
+#define I_MISMETER    	180//误码测试仪
+#define I_AUDIO 			  111//音频分析仪
+#define I_PROTOCOL 			112//协议分析仪
+#define I_DATAIO 				113//数字I/O
+//#define I_RFSOURCE  		15//射频信号发生器1
+//#define I_RFSOURCE2 		16//射频信号发生器2
+#define I_RFSOURCE3 		17//射频信号发生器3
+
+
+
+#define I_BKRFSOURCE    200//合成信号源2 
+
+
+
+#define I_WAVEFORM 		  44//任意波形发生器
+#define I_MODULATOR  		45//调制域分析仪
+#define I_LOGICANA   		46//逻辑分析仪
+#define I_FUNSMETER  		47//函数发生器
+#define I_LOAD 					48//电子负载
+
+#define I_GENERATOR  		51//脉冲信号发生器
+#define I_POWERMETER2   53
+#define I_POWERMETER3   54
+#define I_AUTOTUNER     55
+#define I_AUTOTUNER2     56
+#define I_MULTIMETER    102
+
+//#define I_VECTOR		   101   
+
+
+extern int SetInstrsInfoToDefault(void);//将仪器设备信息设置为缺省
+extern int SetInstrsPortsInfoToDefault(void);//将仪器设备端口信息设置为缺省
+
+#if defined(__cplusplus) || defined(__cplusplus__)
+}
+#endif
+
+/*****************************************************************************/
+/*=== END INCLUDE FILE ======================================================*/
+/*****************************************************************************/
+#endif

@@ -1,0 +1,73 @@
+HDRS = 	"c:\\Users\\kessity\\Desktop"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\activex\\word"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\activex\\excel"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\custctrl"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\custctrl\\custsupp"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\cvirtsup"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\datasock"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\daqUtil"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\printing"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\toolbox"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\reportgen"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\toolslib\\localui"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\instr"
+	"C:\\Program Files (x86)\\National Instruments\\Shared\\CVI\\toolslib\\custctrl"
+	"C:\\Program Files (x86)\\National Instruments\\Shared\\CVI\\toolslib\\custctrl\\custsupp"
+	"C:\\Program Files (x86)\\National Instruments\\Shared\\CVI\\instr"
+	"C:\\ProgramData\\National Instruments\\CVI2017\\instr"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\include"
+	"C:\\Program Files (x86)\\National Instruments\\Shared\\CVI\\include"
+	"C:\\ProgramData\\National Instruments\\CVI2017\\include"
+	"C:\\ProgramData\\National Instruments\\CVI\\include"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\include\\ansi"
+	"c:\\program files (x86)\\national instruments\\cvi2017\\include\\clang\\3.3"
+	"C:\\Program Files (x86)\\IVI Foundation\\IVI\\Include"
+	"C:\\Program Files (x86)\\IVI Foundation\\VISA\\winnt\\include"
+	"C:\\Program Files (x86)\\National Instruments\\Shared\\MSDTRedistributables\\SDKHeaderFiles\\8.1"
+	"c:\\Users\\kessity\\Desktop\\test"
+	"c:\\Program Files (x86)\\National Instruments\\CVI2017\\bin"
+	"c:\\ProgramData\\National Instruments\\CVI2017\\bin"
+	"c:\\Program Files (x86)\\National Instruments\\Shared\\CVI\\Bin"
+	;
+include Jamfile_instr ;
+LOCATE on "common.c" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "cvi_db.h" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "MAIN.c" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "MAIN.h" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "mainTdm.c" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "speical0.c" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "splash.c" = "c:\\Users\\kessity\\Desktop\\123" ;
+LOCATE on "splash.h" = "c:\\Users\\kessity\\Desktop\\123" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj" : "c:\\Users\\kessity\\Desktop\\123\\common.c" ;
+FILENUM on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj" = 1 ;
+DEFPROTS on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj.cvidefprots" ;
+OUTFILE on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj.out" ;
+PrjObjects += "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\common.obj" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj" : "c:\\Users\\kessity\\Desktop\\123\\MAIN.c" ;
+FILENUM on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj" = 2 ;
+DEFPROTS on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj.cvidefprots" ;
+OUTFILE on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj.out" ;
+PrjObjects += "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\MAIN.obj" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj" : "c:\\Users\\kessity\\Desktop\\123\\mainTdm.c" ;
+FILENUM on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj" = 3 ;
+DEFPROTS on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj.cvidefprots" ;
+OUTFILE on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj.out" ;
+PrjObjects += "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\mainTdm.obj" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj" : "c:\\Users\\kessity\\Desktop\\123\\speical0.c" ;
+FILENUM on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj" = 4 ;
+DEFPROTS on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj.cvidefprots" ;
+OUTFILE on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj.out" ;
+PrjObjects += "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\speical0.obj" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj" : "c:\\Users\\kessity\\Desktop\\123\\splash.c" ;
+FILENUM on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj" = 5 ;
+DEFPROTS on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj.cvidefprots" ;
+OUTFILE on "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj" = "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj.out" ;
+PrjObjects += "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\splash.obj" ;
+Object "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.res" : "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.in.rc" ;
+Depends "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.res" : "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\manifest.xml" ;
+MainFromObjects "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\main.exe" : $(PrjObjects) $(InstrObjects) ;
+Depends "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\main.exe" : "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\link_options.txt" ;
+Depends "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\main.exe" : "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.res" ;
+Depends "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.res" :  "c:\\Users\\kessity\\Desktop\\test\\MAIN.UIR" ;
+Depends "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\resources.res" :  "c:\\Users\\kessity\\Desktop\\test\\splash.uir" ;
+Depends all : "c:\\Users\\kessity\\Desktop\\123\\cvibuild.main\\Release\\main.exe" ;

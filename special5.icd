@@ -1,0 +1,43 @@
+/*= DATAANA SPECIAL ===================================================*/
+
+#ifndef __SPECIAL5ICD_H__
+#define __SPECIAL5ICD_H__
+
+#include <vpptype.h>//VXIplug&play instrument driver header file
+
+#if defined(__cplusplus) || defined(__cplusplus__)
+extern "C" {
+#endif
+
+#define PART_DATAANA_TITLE "数据分析处理软件"//软部件名称
+#define LRUSINIFILENAME "tps\\lruslist.ini"//保存所有LRU的信息
+
+//#define MAX_LOG_MSG 512//UUT记录信息最多字符个数
+
+
+
+/*typedef struct resulttable_RecordStruct {
+  long int nPlanCounter;//计划编号
+  long int nStepCounter;//步骤编号
+  char UUTName[MAX_LOG_MSG];//UUT名
+  char ParamName[MAX_LOG_MSG];//参数名称
+  double dControlParam;//控制参数
+  double dUpperLimit;//上限数值
+  double dResultReal;//测试结果实
+  double dResultImage;//测试结果虚
+  double dLowerLimit;//下限数值
+  char TestDimension[MAX_LOG_MSG];//测量单位
+  char TestSerialNum[MAX_LOG_MSG];//测试序号
+  char TestTime[MAX_LOG_MSG];//测试时间
+  long int nPassState;//合格状态
+  char IndexOfParam[MAX_LOG_MSG];//测试索引
+}MEASITEM;//测量信息的数据结构 */
+
+#if defined(__cplusplus) || defined(__cplusplus__)
+}
+#endif
+
+/*****************************************************************************/
+/*=== END INCLUDE FILE ======================================================*/
+/*****************************************************************************/
+#endif

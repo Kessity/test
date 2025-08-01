@@ -1,0 +1,48 @@
+[SplashPanelCallback]
+Class="Function"
+Prototype="int SplashPanelCallback(int panel, int event, void *callbackData, int eventData1, int eventData2);"
+
+[RegisterPanelCBOkCallback]
+Class="Function"
+Prototype="int RegisterPanelCBOkCallback(int panel, int control, int event, void *callbackData, int eventData1, int eventData2);"
+
+[RegisterPanelCBCancelCallback]
+Class="Function"
+Prototype="int RegisterPanelCBCancelCallback(int panel, int control, int event, void *callbackData, int eventData1, int eventData2);"
+
+[SplashPanelSelectCopyrightMsgCallback]
+Class="Function"
+Prototype="int SplashPanelSelectCopyrightMsgCallback(int panel, int control, int event, void *callbackData, int eventData1, int eventData2);"
+
+[SplashPanelTimerCallback]
+Class="Function"
+Prototype="int SplashPanelTimerCallback(int panel, int control, int event, void *callbackData, int eventData1, int eventData2);"
+
+[SplashPanelCopyrightMessageTimer]
+Class="Function"
+Prototype="int SplashPanelCopyrightMessageTimer(int panel, int control, int event, void *callbackData, int eventData1, int eventData2);"
+
+[InitDisplayCopyrightMsg]
+Class="Function"
+Prototype="void InitDisplayCopyrightMsg();"
+
+[GetAsciiFromInt]
+Class="Function"
+Prototype="int GetAsciiFromInt(unsigned int *in_data, int off_start, int off_end, unsigned char *out_char);"
+
+[GetSerialNumber]
+Class="Function"
+Prototype="int GetSerialNumber();"
+
+[CheckSerialNumber]
+Class="Function"
+Prototype="int CheckSerialNumber();"
+
+[ShowSysiniMessage]
+Class="Function"
+Prototype="void ShowSysiniMessage(char *string);"
+
+[ShowSysiniSubMessage]
+Class="Function"
+Prototype="void ShowSysiniSubMessage(char *substr);"
+
